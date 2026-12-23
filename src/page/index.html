@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>PocketJS Workbench</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="description" content="Eight development boards on a 3D workbench, each running a real PocketJS app. Edit, build and debug them on the laptop, in the browser.">
+<meta name="theme-color" content="#17130f">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="page.css">
+<body>
+<canvas id="bench"></canvas>
+<div id="load"><div id="load-name">PocketJS Workbench</div><div id="load-bar"><div id="load-part"></div></div><div id="load-text"></div></div>
+<div id="top"><a id="brand" href="https://pocketjs.dev">PocketJS</a><div id="top-right"><button id="lamp" type="button">Lamp</button><a id="source" href="https://github.com/pocket-nexus/pocket-workbench">Source</a></div></div>
+<div id="card" hidden><div id="card-name"></div><div id="card-facts"></div><div id="card-state"></div><div id="card-keys"></div><div id="card-tools"><button id="card-code" type="button">Edit its code</button><button id="card-debug" type="button">Debug</button></div></div>
+<div id="hint"></div>
+<div id="places"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+{ "compilerOptions": { "target": "ES2023", "module": "ESNext", "moduleResolution": "bundler", "lib": ["ES2023", "DOM", "DOM.Iterable", "ESNext.Disposable"], "strict": true, "noEmit": true, "allowImportingTsExtensions": true, "skipLibCheck": true, "resolveJsonModule": true, "types": ["bun"],
+    "paths": { "pocketjs/*": ["./node_modules/@pocketjs/framework/*"] } },
+  "include": ["src/*.ts", "src/page", "src/runtime", "src/compiler", "src/scene", "tools", "tests"] }

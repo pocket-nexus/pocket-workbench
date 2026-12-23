@@ -1,0 +1,2 @@
+{ "title": "Pocket Desktop", "boards": [], "fonts": [{ "slot": 24, "px": 11, "face": "regular" }, { "slot": 25, "px": 11, "face": "bold" }, { "slot": 26, "px": 13, "face": "regular" }, { "slot": 27, "px": 13, "face": "bold" }],
+  "raw": { "ui:font.20": "framework:assets/fonts/pocketui/pixel-20.bin", "ui:font.23": "framework:assets/fonts/pocketui/pixel-23.bin" } }

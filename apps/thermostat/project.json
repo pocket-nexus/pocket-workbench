@@ -1,0 +1,5 @@
+{
+  "title": "Thermostat",
+  "boards": ["tab5"],
+  "fonts": [{ "slot": 24, "px": 72, "face": "bold" }]
+}

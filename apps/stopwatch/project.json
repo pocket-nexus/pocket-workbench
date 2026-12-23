@@ -1,0 +1,5 @@
+{
+  "title": "Stopwatch",
+  "boards": ["stopwatch"],
+  "fonts": [{ "slot": 24, "px": 92, "face": "display-bold" }]
+}

@@ -1,0 +1,22 @@
+<svg width="128" height="128" viewBox="0 0 128 128">
+  <!-- plate, with a groove cut out for the arc: open at the bottom, two round ends -->
+  <circle cx="64" cy="64" r="63.5" fill="#2a3743"/>
+  <circle cx="64" cy="64" r="62.5" fill="#17212a"/>
+  <circle cx="64" cy="64" r="58" fill="hole"/>
+  <circle cx="64" cy="64" r="49" fill="#17212a"/>
+  <path d="M64 64 L107.8 107.8 L80 123.9 L48 123.9 L20.2 107.8 Z" fill="#17212a"/>
+  <circle cx="26.17" cy="101.83" r="4.5" fill="hole"/>
+  <circle cx="101.83" cy="101.83" r="4.5" fill="hole"/>
+  <!-- ticks -->
+  <path d="M63.25 18h1.5v5h-1.5z" fill="#dfe7ee" transform="rotate(225 64 64)"/>
+  <path d="M63.25 18h1.5v5h-1.5z" fill="#5d6d7c" transform="rotate(252 64 64)"/>
+  <path d="M63.25 18h1.5v5h-1.5z" fill="#5d6d7c" transform="rotate(279 64 64)"/>
+  <path d="M63.25 18h1.5v5h-1.5z" fill="#5d6d7c" transform="rotate(306 64 64)"/>
+  <path d="M63.25 18h1.5v5h-1.5z" fill="#5d6d7c" transform="rotate(333 64 64)"/>
+  <path d="M63.25 18h1.5v5h-1.5z" fill="#dfe7ee" transform="rotate(360 64 64)"/>
+  <path d="M63.25 18h1.5v5h-1.5z" fill="#5d6d7c" transform="rotate(387 64 64)"/>
+  <path d="M63.25 18h1.5v5h-1.5z" fill="#5d6d7c" transform="rotate(414 64 64)"/>
+  <path d="M63.25 18h1.5v5h-1.5z" fill="#5d6d7c" transform="rotate(441 64 64)"/>
+  <path d="M63.25 18h1.5v5h-1.5z" fill="#5d6d7c" transform="rotate(468 64 64)"/>
+  <path d="M63.25 18h1.5v5h-1.5z" fill="#dfe7ee" transform="rotate(495 64 64)"/>
+</svg>

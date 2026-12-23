@@ -1,0 +1,16 @@
+<svg width="256" height="256" viewBox="0 0 256 256">
+  <!-- plate -->
+  <circle cx="128" cy="128" r="124" fill="#ffffff" opacity="0.09"/>
+  <circle cx="128" cy="128" r="123" fill="#1c1730"/>
+  <!-- groove: a ring cut out, its lower quarter filled again, two round ends -->
+  <circle cx="128" cy="128" r="112" fill="hole"/>
+  <circle cx="128" cy="128" r="98" fill="#1c1730"/>
+  <path d="M128 128 L214.3 214.3 L159.6 245.8 L96.4 245.8 L41.7 214.3 Z" fill="#1c1730"/>
+  <circle cx="53.75" cy="202.25" r="7" fill="hole"/>
+  <circle cx="202.25" cy="202.25" r="7" fill="hole"/>
+  <!-- knob with a soft shadow -->
+  <circle cx="128" cy="133" r="95" fill="#000000" opacity="0.08"/>
+  <circle cx="128" cy="131" r="93" fill="#000000" opacity="0.12"/>
+  <circle cx="128" cy="128" r="90" fill="#453c66"/>
+  <circle cx="128" cy="128.8" r="89.4" fill="#262040"/>
+</svg>

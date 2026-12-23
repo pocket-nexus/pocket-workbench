@@ -1,0 +1,21 @@
+{
+  "name": "PocketJS Workbench",
+  "id": "dev.pocketjs.workbench",
+  "version": "0.1.0",
+  "build": 1,
+  "description": "Eight development boards on a workbench, each running a real PocketJS app. Touch one, or change its code on the laptop.",
+  "root": ".build/threert",
+  "entry": ".build/threert/page.js",
+  "html": ".build/threert/index.html",
+  "assets": ".build/threert/assets",
+  "renderer": "webgpu",
+  "resolution": 1080,
+  "poster": "docs/bench.webp",
+  "web": "https://workbench.pocketjs.dev/",
+  "package": "https://workbench.pocketjs.dev/threert/",
+  "input": {
+    "touch": { "needs": ["input.touch"], "controls": "direct" },
+    "keyboard": { "needs": ["input.text", "input.pointer"] }
+  },
+  "guide": { "hint": "Tap a board to come closer and use it. The laptop edits, builds and debugs their apps.", "rows": [] }
+}
