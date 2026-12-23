@@ -87,8 +87,11 @@ async function start() {
     const u = under(e), h: Hold = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, far: false, button: e.button, body: u?.body ?? u?.screen?.id ?? u?.key?.id }; holds.set(e.pointerId, h); canvas.setPointerCapture?.(e.pointerId); e.preventDefault(); hint("");
     if (u?.key && e.button === 0) { h.key = u.key; if (u.key.name === "POWER") { u.key.down = true; hub.power(u.key.id, hub.slots.get(u.key.id)!.status.state === "off"); } else press(u.key.id, u.key.name, true); }
     else if (u?.screen) { const s = u.screen; if (s.id === "laptop" ? rig.view === "laptop" : e.button === 0) { h.screen = s; const p = onScreen(s, e); if (p) { if (s.id === "laptop") hub.laptop?.pointer(p[0], p[1], e.buttons); else if (boardOf(s.id).touch) device(s.id)?.touch(e.pointerId, "down", p[0], p[1]); else { const k = boardOf(s.id).keys[0]; if (k) { h.key = bench.keys.find((x) => x.id === s.id && x.name === k.name); press(s.id, k.name, true); } h.screen = undefined; } } } }
-    keys.focus(rig.view === "laptop"); if (holds.size === 2) spread = gap();
+    listen(h, e); if (holds.size === 2) spread = gap();
   });
+  /** The laptop takes the keyboard at the press, and again at the release: ThreeRT's web view drops the focus in between, and a
+   *  phone shows its keyboard only for a finger that is lifted. A finger beside the laptop's screen puts the keyboard away. */
+  const listen = (h: Hold, e: PointerEvent) => keys.focus(rig.view === "laptop" && (h.screen !== undefined || e.pointerType !== "touch"));
   const gap = () => { const [a, b] = [...holds.values()]; return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0; };
   canvas.addEventListener("pointermove", (e) => {
     const h = holds.get(e.pointerId);
@@ -104,6 +107,7 @@ async function start() {
     if (h.key) { if (h.key.name === "POWER") h.key.down = false; else press(h.key.id, h.key.name, false); }
     if (h.screen) { const p = onScreen(h.screen, e) ?? [0, 0]; if (h.screen.id === "laptop") hub.laptop?.pointer(p[0], p[1], 0); else device(h.screen.id)?.touch(e.pointerId, cancel ? "cancel" : "up", p[0], p[1]); }
     if (!cancel && !h.far && h.button === 0 && h.body && h.body !== rig.view) rig.look(h.body);
+    if (!cancel) listen(h, e);
   };
   canvas.addEventListener("pointerup", (e) => release(e, false)); canvas.addEventListener("pointercancel", (e) => release(e, true)); canvas.addEventListener("contextmenu", (e) => e.preventDefault());
   canvas.addEventListener("wheel", (e) => { e.preventDefault(); const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1; if (rig.view === "laptop" && !e.ctrlKey && under(e)?.screen?.id === "laptop") { hub.laptop?.scroll(e.deltaX * k, e.deltaY * k); return; } rig.zoom(e.deltaY * k * (e.ctrlKey ? 0.01 : 0.0016)); }, { passive: false });
