@@ -9,6 +9,7 @@ import { gzipSync } from "fflate";
 import { BOARDS } from "../src/boards.ts";
 import { LAPTOP, type BoardShape, type Project } from "../src/contract.ts";
 import { APPS, assets, compile, FACES, fontFile, loadProject, picture, projectIds, variant } from "./assets.ts";
+import { lockedFirmware } from "./firmware.ts";
 import { ROOT } from "./paths.ts";
 import { FRAMEWORK } from "./runtime.ts";
 
@@ -51,4 +52,6 @@ for (const p of projects) {
     for (const file of Object.values(p.raw ?? {})) await write(`raw/${p.id}/${file.replace(/[^\w.-]/g, "_")}@${density}.gz`, gz(await assets.raw(p.id, file, density)));
   }
 }
+// Real boards: the flasher, and the runtimes that `bun tools/firmware.ts` built.
+await bundle("src/device/index.ts", "flash.js", "esm"); for (const f of await lockedFirmware((why) => console.warn(`firmware left out: ${why}`))) await write(f.path, f.data);
 let files = 0, bytes = 0; const count = (d: string) => { for (const e of readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) count(join(d, e.name)); else { files++; bytes += statSync(join(d, e.name)).size; } }; count(OUT); say("dist", files, "files", bytes, "bytes");
