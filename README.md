@@ -29,13 +29,17 @@ target takes only apps that MicroTS compiles to native code, because QuickJS doe
 
 ## The laptop
 
-Its desktop is a PocketJS app too, with three looks: 98, XP and Aqua. It has
+Its desktop is a PocketJS app too. The bar above it switches between three looks (98, XP and Aqua) and shows the desktop
+in full screen, without the laptop round it. "Edit its code" on a board, or a click on the laptop after you looked at a
+board, opens that board's code with the board beside it. The desktop has
 
 - **Code**: an editor for every app's files. **Run** (Ctrl+S) builds the project in the browser and restarts the board.
   An app with an error does not replace the one that runs.
+- **Simulator**: a board in a window of its own. The mouse is a finger on its screen, and its keys are below.
 - **DevTools**: the running app's tree with styles and layout, a time line that goes back frame by frame, frame times,
   and a console that evaluates in the app.
-- **Console**, **Screen** (a board's live picture), **Device Manager**, and **Appearance** for the looks.
+- **USB Board**: connects a real board, and Run writes to it.
+- **Console**, **Device Manager**, and **Appearance** for wallpapers.
 
 Edits stay in your browser. **Revert** returns to the original.
 

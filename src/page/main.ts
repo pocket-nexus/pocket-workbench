@@ -13,6 +13,7 @@ import { DEVICE_IDS, FOCUS, PLACES } from "../scene/places.ts";
 import { Full } from "./full.ts";
 import { keyboard } from "./keyboard.ts";
 import { looks } from "./looks.ts";
+import { UsbBoard, type Flashing } from "./usb.ts";
 
 const $ = (id: string) => document.getElementById(id)!, BASE = new URL("assets/", document.baseURI || location.href).href, query = new URLSearchParams(location.search);
 const canvas = $("bench") as HTMLCanvasElement, fetchBytes = async (path: string) => { const r = await fetch(BASE + path); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.arrayBuffer(); };
@@ -49,11 +50,13 @@ async function start() {
 
   const rig = new Rig(), scene = bench.scene, lamp = new SpotLight(0xffbd75, 0, 0, 1, 0.75); lamp.position.set(0.3426, 0.6498, -0.2523); lamp.target.position.set(0.02, 0, 0); scene.add(lamp, lamp.target);
   let dirty = true, lampOn = store.get("lamp") !== "off", lampAt = 0;
-  const hub = new Hub({
+  const usb = new UsbBoard({ ports: navigator.serial, boards: BOARDS, changed: () => hub.usbChanged(), log: (id, line) => hub.usbLog(id, line), async load() { const m = (await import(`${BASE}flash.js`)) as typeof import("../device/index.ts"); return { pack: m.pack, link: (port) => new m.Flasher(port, { load: (path) => fetchBytes(`firmware/${path}`) }) } satisfies Flashing; } });
+  const hub: Hub = new Hub({
+    usb,
     boards: BOARDS, projects, wasm, desktop: desktop(framework), store, language: navigator.language, spawn, budget: INLINE ? 7 : undefined,
     prebuilt: async (project, id) => { if (boardOf(id).project !== project) return undefined; try { return (await program(`${project}@${id}`))(framework); } catch { return undefined; } },
     compile: (project, board) => compiler.compile(project, board),
-    picture(id, _, all) { bench.screens.get(id)?.show(all ?? null); dirty = true; },
+    picture(id, _, all) { bench.screens.get(id)?.show(all ?? null); if (!full.on || id === "laptop") dirty = true; },
     look: (at) => { if (at !== "laptop") full.leave(); rig.look(at); }, theme: (id) => look.theme(id), full: () => (full.on ? full.leave() : full.enter()), restarted: () => { if (fresh) hub.show(fresh, "code"); fresh = null; }, copy: (text) => void navigator.clipboard?.writeText(text).catch(() => {}), link: (url) => void window.open(url, "_blank", "noopener"), changed: (s) => { if (s.id === rig.view) card(s); },
   });
 

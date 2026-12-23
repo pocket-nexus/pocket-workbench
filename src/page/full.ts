@@ -1,12 +1,12 @@
 // The laptop's picture over the whole page, as a video is shown: it keeps its shape, and what is left of the page is black.
-import { Color, Mesh, MeshBasicNodeMaterial, NoToneMapping, OrthographicCamera, PlaneGeometry, Scene, type UniformNode, type WebGPURenderer } from "three/webgpu";
+import { Color, Mesh, MeshBasicNodeMaterial, NoToneMapping, PerspectiveCamera, PlaneGeometry, Scene, type UniformNode, type WebGPURenderer } from "three/webgpu";
 import { float, texture, uv, vec2 } from "three/tsl";
 import type { Screen } from "../scene/bench.ts";
 import { contained, type Box } from "./box.ts";
 
 export class Full {
   on = false; box: Box = { x: 0, y: 0, w: 1, h: 1 };
-  private readonly scene = new Scene(); private readonly camera = new OrthographicCamera(0, 1, 0, 1, -1, 1); private readonly quad: Mesh;
+  private readonly scene = new Scene(); /** ThreeRT draws a scene like the bench only through a camera with a perspective: this one stands so that a pixel of the page is one unit */ private readonly camera = new PerspectiveCamera(30, 1, 1, 10); private readonly quad: Mesh;
   /** `change`: the mode began or ended, also when the browser ended it. */
   constructor(private readonly screen: Screen, private readonly change: (on: boolean) => void) {
     const level = screen.level as unknown as { div(x: number): UniformNode<"float", number> }, m = new MeshBasicNodeMaterial({ depthTest: false, depthWrite: false }); m.colorNode = texture(screen.texture, vec2(uv().x, uv().y.oneMinus())).bias(float(-0.5)).rgb.mul(level.div(screen.bright)); // a little sharper than the size asks for: it is text
@@ -23,8 +23,8 @@ export class Full {
   }
   leave() { this.set(false); if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}); }
   resize(w: number, h: number, scale: number) {
-    const b = (this.box = contained(this.screen.width, this.screen.height, { w, h }, scale)), c = this.camera; c.left = 0; c.right = w; c.top = h; c.bottom = 0; c.updateProjectionMatrix();
-    this.quad.scale.set(b.w, b.h, 1); this.quad.position.set(b.x + b.w / 2, h - b.y - b.h / 2, 0);
+    const b = (this.box = contained(this.screen.width, this.screen.height, { w, h }, scale)), c = this.camera, far = h / 2 / Math.tan((c.fov / 2) * (Math.PI / 180)); c.aspect = w / h; c.near = far / 2; c.far = far * 2; c.position.z = far; c.updateProjectionMatrix();
+    this.quad.scale.set(b.w, b.h, 1); this.quad.position.set(b.x + b.w / 2 - w / 2, h / 2 - b.y - b.h / 2, 0);
   }
   render(renderer: WebGPURenderer) { const tone = renderer.toneMapping; renderer.toneMapping = NoToneMapping; renderer.render(this.scene, this.camera); renderer.toneMapping = tone; }
   /** A point of the page in the screen's pixels; beyond its edge too. */

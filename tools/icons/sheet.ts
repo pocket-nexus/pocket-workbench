@@ -10,7 +10,7 @@ const [folder = ".build/icons", only, zoom = "1"] = Bun.argv.slice(2);
 const GROUNDS: Record<ThemeId, [string, string]> = { classic: ["#008080", "#c0c0c0"], luna: ["#5a8be0", "#ece9d8"], aqua: ["#4a7fc4", "#f2f2f2"] };
 for (const theme of ["classic", "luna", "aqua"] as ThemeId[]) {
   if (only && theme !== only) continue;
-  for (const [part, names, columns] of [["things", ICON_NAMES.slice(0, 24), 8], ["tools", ICON_NAMES.slice(24), 8]] as const) {
+  for (const [part, names, columns] of [["things", ICON_NAMES.slice(0, 25), 8], ["tools", ICON_NAMES.slice(25), 8]] as const) {
     const sizes = [...new Set(names.flatMap((n) => sizesOf(theme, n)))].sort((a, b) => b - a), W = (sizes.reduce((a, b) => a + b + 4, 0) + 6) * DENSITY, H = (sizes[0]! + 8) * DENSITY, rows = Math.ceil(names.length / columns);
     for (const [g, ground] of [...GROUNDS[theme], "#ffffff"].entries()) {
       const art: OverlayOptions[] = [];

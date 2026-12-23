@@ -23,6 +23,7 @@ const classicItems = (): MenuEntry[] => [
   { label: "Programs", icon: "folder", sub: appItems },
   { label: "Boards", icon: "devices", sub: boardItems },
   { label: "Projects", icon: "folder-open", run: () => open("explorer") },
+  { label: "Connect a Board...", icon: "usb", run: () => open("usb") },
   { label: "Settings", icon: "settings", sub: () => [{ label: "Appearance", icon: "appearance", run: () => open("appearance") }, { label: "Device Manager", icon: "devices", run: () => open("devices") }] },
   { label: "Help", icon: "help", run: () => open("about") },
   { label: "pocketjs.dev", icon: "globe", run: () => send({ t: "link", url: SITE }) },
@@ -48,7 +49,7 @@ export function StartMenu() {
     const mine = new Set<unknown>(), [hot, setHot] = createSignal("");
     const left = (): Entry[] => START.map(({ id, about }) => { const a = allApps().find((x) => x.id === id)!; return { title: a.title, about, icon: a.icon, bold: true, run: () => open(id) }; });
     const right: (Entry | "-")[] = [
-      { title: "My Boards", icon: "devices", bold: true, run: () => open("devices") }, { title: "My Projects", icon: "folder", bold: true, run: () => open("explorer") }, "-",
+      { title: "My Boards", icon: "devices", bold: true, run: () => open("devices") }, { title: "My Projects", icon: "folder", bold: true, run: () => open("explorer") }, { title: "Connect a Board", icon: "usb", run: () => open("usb") }, "-",
       { title: "Appearance", icon: "appearance", run: () => open("appearance") }, { title: "Help and About", icon: "help", run: () => open("about") }, "-",
       { title: "pocketjs.dev", icon: "globe", run: () => send({ t: "link", url: SITE }) }, { title: "Source on GitHub", icon: "file-code", run: () => send({ t: "link", url: "https://github.com/pocket-nexus/pocketjs" }) },
     ];

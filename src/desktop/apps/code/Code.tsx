@@ -1,8 +1,8 @@
 // The window everything starts in: a board, its project, the text, Run.
 import { createEffect, createMemo, createSignal, on, Show } from "solid-js";
 import { View } from "@pocketjs/framework/solid/components";
-import { board, openBoard, project } from "../../actions.ts";
-import { boardOf, keep, kept, lookAt, power, projectTitle, reboot, send, status } from "../../bench.ts";
+import { board, onUsb, openBoard, project } from "../../actions.ts";
+import { boardOf, keep, kept, lookAt, ON_USB, power, projectTitle, reboot, send, status, usb } from "../../bench.ts";
 import { CodeEditor, type CodeHandle } from "../../code/CodeEditor.tsx";
 import { Tool, ToolBar, ToolGap } from "../../kit/Button.tsx";
 import { chord } from "../../kit/keys.ts";
@@ -14,6 +14,7 @@ import { Pane, Splitter } from "../../kit/Pane.tsx";
 import { StatusBar, type Cell } from "../../kit/StatusBar.tsx";
 import { Tabs } from "../../kit/Tabs.tsx";
 import { count, firstLine, isOn, stateWord, toneOf } from "../../lib/words.ts";
+import { usbWord } from "../../lib/usb.ts";
 import { contentSize } from "../../shell/Window.tsx";
 import { look, metric } from "../../themes/look.ts";
 import { open, type Win } from "../../windows.ts";
@@ -54,14 +55,15 @@ export function Code(p: { win: Win }) {
     if (building()) return { text: `Building ${projectTitle(project())} for the ${name()}...` };
     if (b && !b.ok) return { text: `${count(errors().length, "error")}: not sent to the ${name()}`, tone: "bad" };
     if (s?.state === "failed" || s?.state === "hung") return { text: `${name()}: ${s.error ? firstLine(s.error) : stateWord(s)}`, tone: "bad" };
+    const real = onUsb() ? usb() : undefined; if (real?.state === "writing" || real?.state === "failed") return { text: usbWord(real, name()), tone: real.state === "failed" ? "bad" : undefined };
     if (tabs().some(isDraft)) return { text: "Changed: press Run to see it on the board" };
-    return { text: s?.project === project() && isOn(s) ? `Running on the ${name()}` : "Ready" };
+    return { text: s?.project !== project() || !isOn(s) ? "Ready" : real?.state === "ready" && real.project === project() ? `Running here and on the ${name()}` : `Running on the ${name()}` };
   };
   const built = () => { const b = build(); return b?.ok && b.ms ? `Built in ${Math.round(b.ms)} ms` : ""; };
   return (
     <>
       <ToolBar>
-        <BoardPicker value={board()} choose={(id) => openBoard(id, false)} />
+        <BoardPicker real value={board()} choose={(id) => openBoard(id, false)} />
         <Tool icon="run" label="Run" press={saveAndRun} disabled={!source()} tip={`Save, build and start it on the board (${keyText("Mod+S")})`} />
         <Tool icon={isOn(state()) ? "stop" : "power"} label={isOn(state()) ? "Stop" : "Start"} press={() => power(board(), !isOn(state()))} tip="Turn the board off or on" />
         <Tool icon="reboot" press={() => reboot(board())} disabled={!isOn(state())} tip="Reboot the board" />
@@ -90,7 +92,7 @@ export function Code(p: { win: Win }) {
         <Splitter x={x()} y={top() + bodyH() - listH() - GAP} w={w()} h={GAP} value={listH()} set={setBelow} after />
         <Problems x={x()} y={top() + bodyH() - listH()} w={w()} h={listH()} />
       </Show>
-      <StatusBar cells={[message(), { text: built(), width: 104 }, { text: `Ln ${caret().line}, Col ${caret().column}`, width: 92 }, { text: `${name()}: ${stateWord(state())}`, width: 150, tone: toneOf(state()) === "bad" ? "bad" : undefined }]} />
+      <StatusBar cells={[message(), { text: built(), width: 104 }, { text: `Ln ${caret().line}, Col ${caret().column}`, width: 92 }, onUsb() ? { text: `${name()}${ON_USB}: ${usb().state === "ready" ? "Ready" : usb().state === "failed" ? "Stopped" : "Busy"}`, width: 150, tone: usb().state === "failed" ? "bad" : undefined } : { text: `${name()}: ${stateWord(state())}`, width: 150, tone: toneOf(state()) === "bad" ? "bad" : undefined }]} />
     </>
   );
 }

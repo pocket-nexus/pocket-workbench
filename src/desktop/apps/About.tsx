@@ -13,7 +13,7 @@ import { close, type Win } from "../windows.ts";
 const VERSION = "0.18.0", SITE = "https://pocketjs.dev", SOURCE = "https://github.com/pocket-nexus/pocketjs";
 const TEXT = [
   "Eight development boards and this laptop, each running a PocketJS app in your browser.",
-  "Open an app in Code, change it and press Run: the board starts again with your version.",
+  "Open an app in Code, change it and press Run: the board beside it starts again with your version. With a cable, a real one does too.",
   "DevTools looks inside a running app, stops its time and turns it back.",
 ];
 const HEAD = 72, PAD = 22, PITCH = 16;

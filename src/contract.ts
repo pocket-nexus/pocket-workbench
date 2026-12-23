@@ -33,7 +33,7 @@ export interface Board {
   /** physical keys and the PocketJS button bit each one sets. With `hold` the firmware reports a click (`bit`, on release) or a hold (`hold`, after half a second), each for one frame. */
   keys: { name: string; bit: number; hold?: number }[];
   /** the board runs AOT builds only: no JS engine on it */
-  aotOnly?: boolean;
+  aotOnly?: boolean; /** a browser can write its app over USB: an Espressif chip, and a JavaScript engine on it */ flash?: boolean;
   /** application the board starts with */
   project: string;
 }
@@ -163,8 +163,6 @@ export interface Usb {
   project?: string; step?: "connect" | "check" | "runtime" | "app" | "start"; /** 0 to 1 within the step */ part?: number;
   error?: string;
 }
-/** Boards whose app a browser can write: an Espressif chip, and a JavaScript engine on it. */
-export const FLASHABLE: readonly BoardId[] = ["tab5", "stopwatch", "sticks3", "corep4x"];
 
 /** `globalThis.__bench` in the laptop's guest. Poll once a frame. */
 export interface BenchBridge {

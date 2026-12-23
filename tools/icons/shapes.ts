@@ -30,3 +30,5 @@ export const FLOPPY = { body: "M2.1 1.25H11.8L13.75 3.2V12.9A.85.85 0 0 1 12.9 1
 export const ARROW = poly([[0, 0], [0, 8.6], [2, 6.8], [3.4, 9.8], [5, 9.1], [3.7, 6.2], [6.3, 6.1]]);
 export const CAMERA = { body: "M1.7 4.25H4.2L5.2 2.25H9.8L10.8 4.25H13.3A.95.95 0 0 1 14.25 5.2V12.3A.95.95 0 0 1 13.3 13.25H1.7A.95.95 0 0 1 .75 12.3V5.2A.95.95 0 0 1 1.7 4.25Z", lens: [7.5, 8.7] as Point };
 export const TRIANGLE = soft([[7.75, 0.6], [15, 13.75], [0.5, 13.75]], 1.8);
+/** A USB-C plug that points up, its cable leaving below: tip, body, sleeve, cable, and the sign on it. The middle of the body is 0, 0. */
+export const PLUG = { tip: "M-5.2 -10V-17C-5.2 -19.4 -4 -20.4 -2 -20.4H2C4 -20.4 5.2 -19.4 5.2 -17V-10Z", body: "M-8.2 -8C-8.2 -9.8 -7.4 -10.6 -5.6 -10.6H5.6C7.4 -10.6 8.2 -9.8 8.2 -8V6C8.2 9 6.4 10.6 3.6 10.6H-3.6C-6.4 10.6 -8.2 9 -8.2 6Z", sleeve: "M-3.2 10.4H3.2L2.6 16.4H-2.6Z", cable: "M0 16C0 23 3 26.4 9 26.4C16 26.4 17 20 21 16", sign: "M0 6.6V-5.4M0 3.8L-3.8 .8V-1.6M0 1.6L3.8 -1.2V-3.6", ends: [[0, 6.9, 1.7], [-3.8, -2.2, 1.35]] as const, square: [2.7, -5.6, 2.2] as const, arrow: "M-1.9 -4.8L0 -8L1.9 -4.8Z" };

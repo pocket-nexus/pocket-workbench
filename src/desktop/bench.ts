@@ -62,7 +62,7 @@ function receive(m: BenchToDesktop) {
   }
 }
 /** Lines carry the board's name, as the console shows it. */
-const log = (id: BoardId, level: "log" | "warn" | "error", text: string, frame: number, real = false) => setLines((all) => appended(all, { board: (untrack(() => boardOf(id)?.name) ?? id) + (real ? ON_USB : ""), level, text, frame }));
+const log = (id: BoardId, level: "log" | "warn" | "error", text: string, frame: number, real = false) => setLines((all) => appended(all, { board: (untrack(() => boardOf(id)?.name) ?? id) + (real ? ON_USB : ""), level, text, ...(real ? {} : { frame }) }));
 export const clearLines = () => setLines([]);
 
 /** Once a frame. A burst is spread over frames, so a chatty board cannot stop the desktop. */

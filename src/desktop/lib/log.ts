@@ -1,6 +1,6 @@
 // The console's lines: a list whose end moves. The same line again only counts up.
 /** What a board printed; `count` is how often in a row. A row of the Console part. */
-export interface Line { board: string; level: "log" | "warn" | "error"; text: string; frame: number; count: number }
+export interface Line { board: string; level: "log" | "warn" | "error"; text: string; /** none from a real board */ frame?: number; count: number }
 
 export const KEEP = 600;
 /** More than KEEP lines: the oldest go, a sixth at a time, so most calls only add. */

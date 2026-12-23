@@ -4,7 +4,7 @@ import { onFrame } from "@pocketjs/framework/solid/lifecycle";
 import { board, debugBoard, openBoard, simOf } from "./actions.ts";
 import { APPS } from "./apps/index.tsx";
 import { simulatorOf } from "./apps/Simulator.tsx";
-import { hello, kept, onShow, onTheme, poll } from "./bench.ts";
+import { fullScreen, hello, kept, onShow, onTheme, poll } from "./bench.ts";
 import { area, listenWheel, pump } from "./kit/input.ts";
 import { chord, focusOn, listenKeys, onShortcut } from "./kit/keys.ts";
 import { Menus } from "./kit/Menu.tsx";
@@ -26,7 +26,7 @@ registerApps(APPS, { make: simulatorOf, current: () => simOf(board()) });
 const desktopMenu = (): MenuEntry[] => [
   { label: "Arrange Icons", run: arrangeIcons }, { label: "Cascade Windows", run: cascade }, { label: "Show the Desktop", run: showDesktop }, "-",
   { label: "Open Code", icon: "editor", run: () => open("code") }, { label: "Open DevTools", icon: "devtools", run: () => open("devtools") }, "-",
-  { label: "Appearance...", icon: "appearance", run: () => open("appearance") },
+  { label: "Appearance...", icon: "appearance", run: () => open("appearance") }, { label: "Full Screen", run: fullScreen },
 ];
 
 /** Combinations the browser leaves alone. With Alt a Mac types other characters: its W is "∑". */

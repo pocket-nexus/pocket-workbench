@@ -13,13 +13,13 @@ import type { StyleObject } from "./style.ts";
 
 export interface Choice<T extends string> { id: T; label: string; icon?: IconName }
 let made = 0;
-export function Picker<T extends string>(p: { value: T; choices: readonly Choice<T>[]; choose: (id: T) => void; width: number; tip?: string; style?: StyleObject }) {
-  const name = `picker:${++made}`, now = () => p.choices.find((c) => c.id === p.value), aqua = () => look().id === "aqua", h = () => metric().control, cap = () => (aqua() ? 20 : h() - 4), edge = () => (look().id === "luna" ? 1 : aqua() ? 1 : 2);
+export function Picker<T extends string>(p: { value: T; choices: readonly (Choice<T> | "-")[]; choose: (id: T) => void; width: number; tip?: string; style?: StyleObject }) {
+  const name = `picker:${++made}`, now = () => p.choices.find((c): c is Choice<T> => c !== "-" && c.id === p.value), aqua = () => look().id === "aqua", h = () => metric().control, cap = () => (aqua() ? 20 : h() - 4), edge = () => (look().id === "luna" ? 1 : aqua() ? 1 : 2);
   const [over, setOver] = createSignal(false); let node: NodeMirror;
   const show = () => {
     if (opener() === name) return closeMenus();
     const [x, y] = originOf(node), s = sizeOf(node);
-    openMenu({ items: p.choices.map((c) => ({ label: c.label, icon: c.icon, checked: aqua() && c.id === p.value, bold: !aqua() && c.id === p.value, run: () => p.choose(c.id) })), from: { x, y, w: s.w, h: s.h }, minWidth: s.w }, name);
+    openMenu({ items: p.choices.map((c) => (c === "-" ? c : { label: c.label, icon: c.icon, checked: aqua() && c.id === p.value, bold: !aqua() && c.id === p.value, run: () => p.choose(c.id) })), from: { x, y, w: s.w, h: s.h }, minWidth: s.w }, name);
   };
   return (
     <Part part="picker" state={{ pressed: opener() === name, hovered: over() }} height={h()} class="relative overflow-hidden" node={(n) => { node = n; openers.add(n); }} area={{ down: show, hover: setOver, tip: () => p.tip, cursor: "default" }} style={{ width: p.width, shrink: 0, ...p.style }}>

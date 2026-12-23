@@ -15,13 +15,14 @@
 //   on:BOARD        the following steps act on this board (on:laptop returns)
 //   status          prints every board's state          log        prints what guests logged
 //   bench:JSON      a message as if the desktop had sent it (DesktopToBench)
+//   usb:JSON        what a real board on the cable is doing (Usb); its log line with "says"
 //   show:BOARD[,devtools]   what the buttons of a board's card on the page do      theme:ID   the page's switch for the look
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import sharp from "sharp";
 import { BOARDS, board as boardOf } from "../src/boards.ts";
-import { LAPTOP, type BoardId, type DesktopToBench, type ThemeId } from "../src/contract.ts";
-import { Hub } from "../src/runtime/hub.ts";
+import { LAPTOP, type BoardId, type DesktopToBench, type ThemeId, type Usb } from "../src/contract.ts";
+import { Hub, type UsbPort } from "../src/runtime/hub.ts";
 import { compile, loadProject, projectIds, spawnDevice, wasm } from "./assets.ts";
 
 const args = Bun.argv.slice(2), name = args[0], flag = (f: string) => { const i = args.indexOf(f); return i < 0 ? undefined : args[i + 1]; };
@@ -30,7 +31,9 @@ const desktop = name === "desktop", ids = projectIds(), projects = ids.map(loadP
 for (const k of (flag("--keep") ?? "").split(";").filter(Boolean)) { const [a, b] = k.split("="); store.set("desktop", JSON.stringify({ ...JSON.parse(store.get("desktop") ?? "{}"), [a!]: b })); }
 const own = desktop ? undefined : (flag("--board") as BoardId | undefined) ?? loadProject(name).boards[0]!;
 const boards = desktop ? BOARDS.filter((b) => ids.includes(b.project)) : [boardOf(own!)], screens = new Map<string, Uint8Array>(), logs: string[] = []; let bad = false;
+const usb: { status: Usb } & Omit<UsbPort, "status"> = { status: { state: "none" }, connect: async () => void logs.push("usb connect"), disconnect: async () => void logs.push("usb disconnect"), named: (id) => void logs.push(`usb name ${id}`), install: async (id, p) => void logs.push(`usb install ${p.id} on ${id}`) };
 const hub = new Hub({
+  usb,
   boards, projects, prebuilt: async () => undefined, spawn: spawnDevice, wasm: await wasm(), language: flag("--language") ?? "en", store: { get: (k) => store.get(k) ?? null, set: (k, v) => void (v === null ? store.delete(k) : store.set(k, v)) },
   desktop: desktop ? loadProject("desktop") : { js: "globalThis.frame=()=>{}", pak: new Uint8Array() },
   compile: async (p, b) => { const r = await compile(p, b); for (const d of r.diagnostics) { console.error(`${d.severity}: ${p.id}/${d.file}:${d.line}:${d.column} ${d.message}`); if (d.severity === "error" && !desktop) bad = true; } if (r.program && !args.includes("--quiet")) console.log(`built ${p.id} for ${b.target}: ${r.ms} ms, script ${r.program.js.length}, pak ${r.program.pak.length}`); return r; },
@@ -59,6 +62,7 @@ for (const step of (flag("--do") ?? "frames:60; shot:/tmp/sim.png").split(/;\s*/
     case "type": for (const c of rest) { hub.laptop!.type({ kind: "commit", text: c }); await frames(1); } break;
     case "key": hub.laptop!.type({ kind: "key", key: rest, pressed: true, repeat: false }); await frames(1); hub.laptop!.type({ kind: "key", key: rest, pressed: false, repeat: false }); await frames(1); break;
     case "on": on = rest.trim() as BoardId; break;
+    case "usb": { const { says, ...u } = JSON.parse(rest) as Usb & { says?: string }; usb.status = u; hub.usbChanged(); if (says) hub.usbLog(u.board!, says); await frames(3); break; }
     case "show": { const [id, app] = rest.split(","); hub.show(id!.trim() as BoardId, app ? "devtools" : "code"); await frames(20); break; }
     case "theme": hub.theme(rest.trim() as ThemeId); await frames(10); break;
     case "bench": await fromDesktop(JSON.parse(rest) as DesktopToBench); await frames(2); break;

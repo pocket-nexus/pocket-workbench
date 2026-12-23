@@ -22,7 +22,7 @@ export interface HubOptions {
   usb?: UsbPort;
 }
 /** The board on the cable. It tells the hub what happens through `usbChanged` and `usbLog`. */
-export interface UsbPort { readonly status: Usb; connect(): Promise<void>; disconnect(): Promise<void>; name(id: BoardId): void; /** `program` was built for this board */ install(id: BoardId, project: Project, program: Program): Promise<void> }
+export interface UsbPort { readonly status: Usb; connect(): Promise<void>; disconnect(): Promise<void>; named(id: BoardId): void; /** `program` was built for this board */ install(id: BoardId, project: Project, program: Program): Promise<void> }
 interface Slot { board: Board; device?: Device; status: DeviceStatus; program?: Program; /** newest build wins */ build: number; /** what a seek plays: the whole session, also when the replayed guest has only got as far as the last seek */ tape?: { frames?: number }; down: Set<number>; /** the desktop shows this board: how wide, and the newest picture it has not got yet */ watched?: { pixels: number; next?: { width: number; height: number; rgba: ArrayBuffer } } }
 const STATUS_MS = 250, /** a laptop that stops again this soon stays off */ TWICE = 5000;
 
@@ -114,7 +114,7 @@ export class Hub {
       }
       case "revert": this.edits.delete(m.project); this.o.store.set(`edit:${m.project}`, null); await this.fromDesktop({ t: "open", project: m.project }); break;
       case "run": await this.run(m.id, m.project, m.usb); break;
-      case "usb": if (m.do === "connect") await this.o.usb?.connect(); else if (m.do === "name") this.o.usb?.name(m.id); else await this.o.usb?.disconnect(); break;
+      case "usb": if (m.do === "connect") await this.o.usb?.connect(); else if (m.do === "name") this.o.usb?.named(m.id); else await this.o.usb?.disconnect(); break;
       case "touch": this.slot(m.id).device?.touch(DESKTOP, m.phase, m.x, m.y); break;
       case "full": this.o.full?.(); break;
       case "power": this.power(m.id, m.on); break;

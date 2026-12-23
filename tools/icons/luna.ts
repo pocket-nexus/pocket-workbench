@@ -96,7 +96,13 @@ function board(s: Sheet, id: BoardId, area: readonly [number, number, number, nu
 /** Real boards are 24 to 175 mm wide; here they keep an order of size but the same weight. */
 const AREA: Record<BoardId, readonly [number, number, number, number]> = { tab5: [1.8, 6, 42.6, 34], stopwatch: [4, 3, 39, 41], sticks3: [9, 1.5, 28, 43], atoms3: [6, 6, 34, 36], atoms3r: [6, 6, 34, 36], corep4x: [3, 3, 40, 41], mosaicox: [3, 3, 40, 41], d125: [1.8, 6, 42.6, 34] };
 
+function plug(s: Sheet): string {
+  const P = S.PLUG, sign = (c: string, w: number) => path(P.sign, stroke(c, w, cap)) + P.ends.map(([x, y, r]) => path(oval(x, y, r), fill(c))).join("") + path(rect(P.square[0], P.square[1], P.square[2], P.square[2]), fill(c)) + path(P.arrow, fill(c));
+  const wire = path(P.cable, stroke("#1c2436", 4.6, cap)) + path(P.cable, stroke("#5a6884", 3, cap)) + group(path(P.cable, stroke("#a9b6d0", 0.9, cap)), "translate(-.6 -.7)");
+  return group(wire + part(s, P.sleeve, "#4a5672", { rim: 0.4 }) + part(s, P.tip, STEEL, { edge: "#4a566c" }) + path("M-2.6 -16.8H2.6", stroke("#4a566c", 1.1, cap)) + part(s, P.body, BLUE, { edge: "#143a86" }) + group(sign("#10336f", 1.3), "translate(.5 .7)") + sign("#ffffff", 1.3), "translate(24.5 20.6) rotate(24) scale(.8)");
+}
 const big: Partial<Record<IconName, Draw>> = {
+  usb: plug,
   computer, devices: chipBoard, console: terminal, screen: panel, trash: bin,
   folder: (s) => folder(s, false), "folder-open": (s) => folder(s, true),
   "file-code": (s) => sheetOf(s, codeLines(-11, -11.6, 4.1, 1, 1.7) + group(path("M-3.6 -4.4L-8 0L-3.6 4.4M3.6 -4.4L8 0L3.6 4.4", stroke("#ffffff", 5, cap)) + path("M-3.6 -4.4L-8 0L-3.6 4.4M3.6 -4.4L8 0L3.6 4.4", stroke("#1f5fd0", 2.7, cap)), "translate(3 11)")),
@@ -125,6 +131,7 @@ function board16(s: Sheet, id: BoardId): string {
   return group(knobs + part(s, rect(-b.w / 2, -b.h / 2, b.w, b.h, b.r), b.rim, { width: u, edge: darker(b.body, 0.6) }) + path(pane, fill("#0b0b12")) + lit(s, fit, "", true) + (b.extras && id === "sticks3" ? path(rect(-6.4, 12.4, 12.8, 4.6, 2), fill("#3f9cff")) : ""), `translate(7.75 7.5) scale(${z * slim} ${z})`);
 }
 const small: Partial<Record<IconName, Draw>> = {
+  usb: (s) => { const w = "M7 11.4C7 13.8 8.4 14.2 10 14.2C12.4 14.2 12 11.6 14.4 11.4"; return group(path(w, stroke("#1c2436", 2.1, cap)) + path(w, stroke("#8291b0", 1, cap)) + small16(s, rect(4.75, 0.75, 4.5, 4, 1), STEEL, { edge: "#4a566c" }) + small16(s, rect(3, 3.75, 8, 7.75, 1.6), BLUE, { edge: "#143a86" }) + path("M7 9.8V5.4M7 8.6L5 7.2V6.4M7 7.9L9 6.6V5.8", stroke("#ffffff", 0.9, cap)), "translate(-1.1 .1) scale(.96)"); },
   computer: (s) => small16(s, soft([[4, 12.25], [11, 12.25], [12.25, 14.25], [2.75, 14.25]], 0.5), STEEL) + small16(s, rect(5.75, 10.75, 3.5, 2), STEEL, { rim: 0 }) + small16(s, rect(0.75, 0.75, 13.5, 10.5, 1), "#ccd3e0") + path(rect(2.25, 2.25, 10.5, 7.5, 0.4), `fill="${s.slant("#b4e2ff", "#2f86ea", "#1048b4")}"`) + path(rect(2.25, 2.25, 10.5, 7.5, 0.4), stroke("#3a4866", 0.5)),
   folder: (s) => folder16(s, false), "folder-open": (s) => folder16(s, true),
   "file-code": (s) => leaf(s, path("M-1.2 -1.8L-3.6 .8L-1.2 3.4M1.2 -1.8L3.6 .8L1.2 3.4", stroke("#1f5fd0", 1.5))),

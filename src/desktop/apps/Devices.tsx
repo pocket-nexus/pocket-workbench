@@ -3,7 +3,7 @@ import { createMemo, createSignal, For, Show } from "solid-js";
 import { Image, View } from "@pocketjs/framework/solid/components";
 import type { Board, BoardId } from "../../contract.ts";
 import { board, debugBoard, openBoard, projectOn } from "../actions.ts";
-import { boardOf, boards, lookAt, power, projectTitle, reboot, status } from "../bench.ts";
+import { boardOf, boards, lookAt, ON_USB, power, projectTitle, reboot, status, usb } from "../bench.ts";
 import { Button } from "../kit/Button.tsx";
 import { Fold } from "../kit/Fold.tsx";
 import { Icon } from "../kit/Icon.tsx";
@@ -17,9 +17,10 @@ import { Scroll } from "../kit/Scroll.tsx";
 import { StatusBar } from "../kit/StatusBar.tsx";
 import { wrap } from "../kit/text.ts";
 import { count, firstLine, isOn, stateWord, toneOf } from "../lib/words.ts";
+import { isThere } from "../lib/usb.ts";
 import { contentSize } from "../shell/Window.tsx";
 import { color, look, metric } from "../themes/look.ts";
-import type { Win } from "../windows.ts";
+import { open, type Win } from "../windows.ts";
 import { boardIcon } from "./BoardPicker.tsx";
 
 const FACT = 18, BADGE = 9;
@@ -40,11 +41,11 @@ const boardMenu = (id: BoardId): MenuEntry[] => {
   ];
 };
 
-type Line = { head: string } | { board: Board };
+type Line = { head: string } | { board: Board } | { real: true };
 export function Devices(p: { win: Win }) {
   const [chosen, choose] = createSignal<BoardId>(board()), [shut, setShut] = createSignal<readonly string[]>([]);
   const size = createMemo(() => contentSize(p.win)), h = () => size().h - metric().status, left = () => Math.max(130, Math.min(side(), size().w - 220)), now = () => boardOf(chosen());
-  const lines = createMemo<Line[]>(() => [...new Set(boards().map((b) => b.maker))].flatMap((maker): Line[] => [{ head: maker }, ...(shut().includes(maker) ? [] : boards().filter((b) => b.maker === maker).map((b) => ({ board: b })))]));
+  const lines = createMemo<Line[]>(() => [...new Set(boards().map((b) => b.maker))].flatMap((maker): Line[] => [{ head: maker }, ...(shut().includes(maker) ? [] : boards().filter((b) => b.maker === maker).map((b) => ({ board: b })))]).concat({ head: "USB" }, shut().includes("USB") ? [] : { real: true }));
   const fold = (maker: string) => void setShut((all) => (all.includes(maker) ? all.filter((m) => m !== maker) : [...all, maker]));
   const running = () => boards().filter((b) => ["running", "paused"].includes(status(b.id)?.state ?? "")).length;
   const step = (by: number) => { const all = lines().flatMap((l) => ("board" in l ? [l.board.id] : [])), at = all.indexOf(chosen()); choose(all[Math.max(0, Math.min(all.length - 1, at + by))] ?? chosen()); };
@@ -59,6 +60,7 @@ export function Devices(p: { win: Win }) {
             <For each={lines()}>{(l, i) => {
               const y = () => 2 + (i() + 1) * ROW;
               if ("head" in l) return <Row y={y()} width={room()} indent={20} icon="folder" label={l.head} on={false} press={() => {}} open={() => fold(l.head)}><View class="absolute left-[4] top-0 w-[18]" style={{ height: ROW }} ref={area({ down: () => fold(l.head) })}><Fold open={!shut().includes(l.head)} style={{ posType: 1, insetL: 5, insetT: 5 }} /></View></Row>;
+              if ("real" in l) return <Row y={y()} width={room()} indent={38} icon="usb" label={isThere(usb()) ? `${boardOf(usb().board!)!.name}${ON_USB}` : "Connect a board..."} on={false} press={() => open("usb")} />;
               const id = l.board.id;
               return (
                 <Row y={y()} width={room()} indent={38} icon={boardIcon(id)} label={l.board.name} on={chosen() === id} press={() => choose(id)} open={() => openBoard(id)} menu={(e) => { choose(id); openContext(e.sx, e.sy, boardMenu(id)); }}>

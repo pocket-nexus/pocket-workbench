@@ -5,17 +5,18 @@ import type { NodeMirror } from "@pocketjs/framework/native-tree";
 import { Image, View } from "@pocketjs/framework/solid/components";
 import { onFrame } from "@pocketjs/framework/solid/lifecycle";
 import type { Board, BoardId } from "../../contract.ts";
-import { debugBoard, openBoard } from "../actions.ts";
-import { boardOf, lookAt, power, press, projectTitle, reboot, status, takePreview, touch, watch } from "../bench.ts";
+import { board, debugBoard, onUsb, openBoard, openReal, setReal } from "../actions.ts";
+import { boardOf, lookAt, power, press, projectTitle, reboot, status, takePreview, touch, usb, watch } from "../bench.ts";
 import { Button, Tool, ToolBar, ToolGap } from "../kit/Button.tsx";
 import { area } from "../kit/input.ts";
 import { Label, Part } from "../kit/Part.tsx";
 import { StatusBar } from "../kit/StatusBar.tsx";
 import { entryOf, naturalSize, pictureSize, pieces, textureOf } from "../lib/simulator.ts";
 import { firstLine, isAlive, isOn, stateWord, toneOf } from "../lib/words.ts";
+import { isThere } from "../lib/usb.ts";
 import { contentSize } from "../shell/Window.tsx";
 import { look, metric } from "../themes/look.ts";
-import type { App, SimId, Win } from "../windows.ts";
+import { open, type App, type SimId, type Win } from "../windows.ts";
 import { boardIcon } from "./BoardPicker.tsx";
 
 const KEYS_H = 36, MARGIN = 12, BEZEL = 11, AROUND = 2 * (MARGIN + BEZEL);
@@ -26,7 +27,7 @@ export const simulatorOf = (id: SimId): App => {
 };
 
 function Simulator(p: { win: Win; board: Board }) {
-  const b = p.board, state = () => status(b.id), size = createMemo(() => contentSize(p.win)), stageH = () => size().h - look().bar - metric().status - (b.keys.length ? KEYS_H : 0);
+  const b = p.board, mine = () => onUsb() && board() === b.id, state = () => status(b.id), size = createMemo(() => contentSize(p.win)), stageH = () => size().h - look().bar - metric().status - (b.keys.length ? KEYS_H : 0);
   const shown = createMemo(() => pictureSize(b, size().w - AROUND, stageH() - AROUND), undefined, { equals: (x, y) => x.w === y.w && x.h === y.h }), round = () => (b.round ? shown().w / 2 : 0);
   createEffect(() => { if (!p.win.hidden()) watch(b.id, true, shown().w * 2); else watch(b.id, false); }); onCleanup(() => watch(b.id, false));
   createEffect(() => p.win.setTitle(size().w < 260 ? b.name : `${b.name} - ${projectTitle(state()?.project ?? b.project)}`));
@@ -46,6 +47,7 @@ function Simulator(p: { win: Win; board: Board }) {
         <Tool icon="editor" label={size().w > 330 ? "Code" : undefined} press={() => openBoard(b.id)} tip="Edit what runs on it" />
         <Tool icon="devtools" press={() => debugBoard(b.id)} tip="Look inside the app" />
         <Tool icon="camera" press={() => lookAt(b.id)} tip="Show me the board on the bench" />
+        <Show when={b.flash}><Tool icon="usb" on={mine()} press={() => { if (!isThere(usb()) || usb().board !== b.id) open("usb"); else if (mine()) setReal(false); else openReal(); }} tip={mine() ? `Run sends the app to your ${b.name} too` : `Run it on a real ${b.name}`} /></Show>
       </ToolBar>
       <View class="absolute left-0 right-0 flex-col items-center justify-center" style={{ insetT: look().bar, height: stageH() }}>
         <View class="relative" style={{ width: shown().w + 2 * BEZEL, height: shown().h + 2 * BEZEL, radius: round() ? round() + BEZEL : 12, bgColor: "#17181c", borderColor: "#4a4c55", borderWidth: 1 }}>
