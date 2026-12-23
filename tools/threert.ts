@@ -8,7 +8,7 @@ import { ROOT } from "./paths.ts";
 const threert = Bun.argv[2]; if (!threert) { console.error("usage: bun tools/threert.ts <checkout of ThreeRT>"); process.exit(2); }
 const stage = join(ROOT, ".build/threert"), dist = join(ROOT, "dist"); rmSync(stage, { recursive: true, force: true }); mkdirSync(stage, { recursive: true });
 const r = await Bun.build({ entrypoints: [join(ROOT, "src/page/main.ts")], outdir: stage, naming: "page.js", target: "browser", format: "esm", external: ["three", "three/*"], conditions: ["browser"], define: { "process.env.NODE_ENV": '"production"' } }); if (!r.success) throw new Error(r.logs.map(String).join("\n"));
-const html = await Bun.file(join(dist, "index.html")).text(), files = join(dist, / data-files="([^"]+)"/.exec(html)![1]!); const own = html.replace(/ data-files="[^"]+"/, "").replace(/<script\b[\s\S]*?<\/script>\s*/g, ""); if (/<script|data-files/.test(own)) throw new Error("the page's own script is still in the package's index.html");
+const html = await Bun.file(join(dist, "index.html")).text(), files = join(dist, / data-files="([^"]+)"/.exec(html)![1]!); const own = html.replace(/ data-files="[^"]+"/, "").replace(/<script\b[\s\S]*?<\/script>\s*|<link rel="icon"[^>]*>\s*/g, ""); if (/<script|data-files/.test(own)) throw new Error("the page's own script is still in the package's index.html");
 await Bun.write(join(stage, "index.html"), own); 
 // ThreeRT has no Web Serial: what writes to real boards stays out.
 cpSync(files, join(stage, "assets"), { recursive: true, filter: (from) => !/^(firmware|flash\.js|app\.js)/.test(relative(files, from)) });
