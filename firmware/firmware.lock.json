@@ -1,0 +1,38 @@
+{
+  "tab5": {
+    "version": "4794d69ca060",
+    "files": {
+      "manifest.json": "bf6d2f313eef45a0e77b8176499830dbf7df84f49f755616bc8fdf06e590c6a8",
+      "bootloader.bin": "9350a16389d874eacca69f7bdc2b924d1d94cc8f07cfe75d49d2d9f80a02a8ef",
+      "partitions.bin": "63616923e886ae4688a56948a4c4ffdcfefdf4c301df641076629226c42ecc58",
+      "runtime.bin": "79dc559c819eba895ff600d2887bbc434b3e4e49874ff290a06a30dd3d742475"
+    }
+  },
+  "corep4x": {
+    "version": "895a04f4864b",
+    "files": {
+      "manifest.json": "49d678ff04caa8deab9922e5f56a2c8ddbe783803bb2ec911df7867301b42670",
+      "bootloader.bin": "9ff5d8b2a6192f0ec76e1b6d951dbc0d77d27fd17d7f877224fdc7e33d0bbb8d",
+      "partitions.bin": "2c44cf916b1fa96c583e0b3a12a1508ff9dd08fa3cf915a1413117f20addc6f1",
+      "runtime.bin": "26d28ae4cac58a0512394098e4128a8851328c21b44b241a595f9cdb62f6268e"
+    }
+  },
+  "stopwatch": {
+    "version": "ca075cd0fcf9",
+    "files": {
+      "manifest.json": "2b2715fa979e203cf02c85f787bc2a6e09458eaae7420976f14d27c2de37e85d",
+      "bootloader.bin": "e487693fc20642f2c788e902ae9e5fa4392c20e103c63205beaa53f8d8aed6eb",
+      "partitions.bin": "c785666be66f33c63a4a722f00ec8c0e6915d7ae3605f6ca538ee389df1b129e",
+      "runtime.bin": "9d6474cf7078f50599bb9dc855a51bc8b308b902c8084452e40c415196588d90"
+    }
+  },
+  "sticks3": {
+    "version": "39bbd4f50085",
+    "files": {
+      "manifest.json": "274c7492ac2713c062d713fea61dbd55a60a238efe9ae8fd07d900cbe1c624d5",
+      "bootloader.bin": "27f0a8e3e5c0f83195b63a1841d1c3c2f012a53b06807ac1482bb5ec561d50f4",
+      "partitions.bin": "685547f74bb95b12f30cf21a0f63c69e692eeedd705dc735c5d177a8e1bc645a",
+      "runtime.bin": "1c5bae0e2ead470a41592475d739ca51f0f7688f255d8da233d36becbcb001ba"
+    }
+  }
+}
