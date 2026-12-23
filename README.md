@@ -31,7 +31,11 @@ target takes only apps that MicroTS compiles to native code, because QuickJS doe
 
 Its desktop is a PocketJS app too. The bar above it switches between three looks (98, XP and Aqua) and shows the desktop
 in full screen, without the laptop round it. "Edit its code" on a board, or a click on the laptop after you looked at a
-board, opens that board's code with the board beside it. The desktop has
+board, opens that board's code with the board beside it.
+
+![The laptop's desktop: an app's code, and the board that runs it in a window beside it](docs/laptop.webp)
+
+The desktop has
 
 - **Code**: an editor for every app's files. **Run** (Ctrl+S) builds the project in the browser and restarts the board.
   An app with an error does not replace the one that runs.
