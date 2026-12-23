@@ -42,7 +42,7 @@ The desktop has
 - **Simulator**: a board in a window of its own. The mouse is a finger on its screen, and its keys are below.
 - **DevTools**: the running app's tree with styles and layout, a time line that goes back frame by frame, frame times,
   and a console that evaluates in the app.
-- **USB Board**: connects a real board, and Run writes to it.
+- **USB Board**: connects a [real board](#real-boards), and Run writes to it.
 - **Console**, **Device Manager**, and **Appearance** for wallpapers.
 
 Edits stay in your browser. **Revert** returns to the original.
@@ -58,7 +58,7 @@ An empty or damaged partition, or an app that stops the board twice while it sta
 `bun tools/firmware.ts [board...]` builds the runtimes into `.build/firmware/`. It needs ESP-IDF 6.0, and Espressif's Rust
 toolchain for the ESP32-S3. `firmware/firmware.lock.json` pins their SHA-256, and `bun run build` adds those that match.
 `bun tools/firmware.ts --qemu && bun tools/firmware-qemu.ts` writes a runtime and an app to QEMU's ESP32-S3 with the same
-flasher and starts them. QEMU has no ESP32-P4.
+flasher and starts them. QEMU has no ESP32-P4. None of the four has been written on real hardware yet.
 
 ## Working on it
 

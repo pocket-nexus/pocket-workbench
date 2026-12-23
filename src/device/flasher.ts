@@ -117,7 +117,7 @@ export class Flasher {
       try { await next.connect(mode, 3); esp = next; break; } catch (e) { if (e instanceof FlashError) { await this.#shut(); throw e; } this.#log(`${mode}: ${(e as Error).message}`); }
       if (link.lost) { await this.#shut(); if (!(await this.#again(before))) throw new FlashError("lost", "The board's USB port went away and did not come back. Plug the board in again and connect it once more."); }
     }
-    if (!esp) { await this.#shut(); throw new FlashError("no-loader", "The board does not answer. Put it into download mode by hand: with the USB cable plugged in, hold the power button until the green light blinks, let go, and connect again. If nothing blinks, try another cable; some carry power only."); }
+    if (!esp) { await this.#shut(); throw new FlashError("no-loader", "The board does not answer. Put it into download mode by hand: with the USB cable plugged in, hold the power button for about two seconds, until the green light blinks, let go, and connect again. If that changes nothing, try another cable; some carry power only."); }
     if (esp.secureDownloadMode) throw new FlashError("failed", "This board's chip is locked (secure download mode). It takes no new firmware.");
     this.#link!.patience = 10_000; return (this.#loader = { esp, ...(await this.#look(esp)) });
   }
