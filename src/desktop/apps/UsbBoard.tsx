@@ -49,7 +49,7 @@ export function UsbBoard(p: { win: Win }) {
 
       <Show when={!u().cannot && u().state === "none"}>
         <At y={below()}><View class="flex-row gap-1"><For each={boards().filter((b) => b.flash)}>{(b) => <View class="w-[72] flex-col items-center gap-1"><Icon name={boardIcon(b.id)} size={32} /><Label>{b.name}</Label></View>}</For></View></At>
-        <For each={wrap(`The ${listed(rest())} run here only. On your computer, pocket run writes them.`, look().ui.face.body.slot, room)}>{(text, i) => <Label tone="muted" style={{ posType: 1, insetL: LEFT, insetT: below() + 66 + i() * LINE }}>{text}</Label>}</For>
+        <For each={wrap(`The ${listed(rest())} run here only. On your computer, "pocket build --deploy" writes them.`, look().ui.face.body.slot, room)}>{(text, i) => <Label tone="muted" style={{ posType: 1, insetL: LEFT, insetT: below() + 66 + i() * LINE }}>{text}</Label>}</For>
       </Show>
       <Show when={u().state === "which"}>
         <At y={below()}><View class="flex-row gap-2"><For each={u().boards ?? []}>{(id) => (

@@ -65,7 +65,7 @@ export class Hub {
   }
 
   private set(s: Slot, change: Partial<DeviceStatus>) { Object.assign(s.status, change); if (!("error" in change) && change.state) delete s.status.error; this.nextStatus = 0; this.o.changed?.(s.status); }
-  /** Compile a project and start it on a board, as `pocket run` does. The old app keeps running until the build is done. */
+  /** Compile a project and start it on a board, as `pocket dev` does in a browser. The old app keeps running until the build is done. */
   async run(id: BoardId, projectId: string, usb = false): Promise<boolean> {
     const s = this.slot(id), project = this.project(projectId), turn = ++s.build; if (!project) return false;
     const before = s.status.state; this.set(s, { state: "building" }); let result: Omit<CompileResult, "id"> | undefined;
