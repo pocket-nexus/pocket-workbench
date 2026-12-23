@@ -26,7 +26,7 @@ export interface Segment {
   sha256: string;
   md5: string;
 }
-/** .build/firmware/<board>/manifest.json, on the site assets/firmware/<board>/manifest.json */
+/** .build/firmware/<board>/manifest.json, on the site firmware/<board>/manifest.json among the page's files */
 export interface FirmwareManifest {
   format: "workbench-firmware/1";
   board: FlashBoard;

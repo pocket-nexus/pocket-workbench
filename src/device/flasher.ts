@@ -21,7 +21,7 @@ export interface Found {
   boards: BoardId[];
 }
 export interface FlasherOptions {
-  /** a file below assets/, e.g. "firmware/tab5/manifest.json" */
+  /** one of the page's files, e.g. "firmware/tab5/manifest.json" */
   load(path: string): Promise<ArrayBuffer>;
   log?(line: string): void;
 }

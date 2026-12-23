@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // Builds the site into dist/: the page, its workers, the bench, and every board's app compiled ahead of time by the same
 // compiler the page uses.   bun tools/build.ts [--dev]
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { BunPlugin } from "bun";
 import { Script } from "node:vm";
@@ -15,8 +15,8 @@ import { FRAMEWORK } from "./runtime.ts";
 
 const dev = Bun.argv.includes("--dev"), OUT = join(ROOT, "dist"), t0 = performance.now(), say = (...x: unknown[]) => console.log(`${((performance.now() - t0) / 1000).toFixed(1)} s`, ...x);
 rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT, { recursive: true });
-// The page itself is index.html and app.js; whatever it loads while it runs is below assets/.
-const write = (path: string, data: string | Uint8Array | ArrayBuffer) => Bun.write(join(OUT, /^(index\.html|app\.js|icon\.svg)$/.test(path) ? path : `assets/${path}`), data as string), gz = (b: Uint8Array) => gzipSync(b, { level: 9, mtime: 0 });
+// The page is index.html; all it loads goes to assets/ and gets its last name at the end.
+const write = (path: string, data: string | Uint8Array | ArrayBuffer) => Bun.write(join(OUT, /^(index\.html|icon\.svg)$/.test(path) ? path : `assets/${path}`), data as string), gz = (b: Uint8Array) => gzipSync(b, { level: 9, mtime: 0 });
 
 // Babel and the font code were written for Node: these stand in for what they never call in a browser.
 const EMPTY = `const f=()=>{};module.exports=new Proxy({inspect:String,format:(...a)=>a.join(" "),deprecate:(x)=>x,promisify:(x)=>x,debuglog:()=>f,createRequire:()=>()=>{throw new Error("no require here")},fileURLToPath:(u)=>String(u).replace(/^file:\\/\\//,""),pathToFileURL:(x)=>({href:"file://"+x}),existsSync:()=>false,cwd:()=>"/"},{get:(t,p)=>p in t?t[p]:p==="default"?t:f});`;
@@ -44,14 +44,18 @@ async function build(project: Project, name: string, board: BoardShape) {
   const r = await compile(project, board); for (const d of r.diagnostics) console.error(`${d.severity}: ${project.id}/${d.file}:${d.line}:${d.column} ${d.message}`); if (!r.program || !r.guest) throw new Error(`${name} does not compile`);
   const pak = gz(r.program.pak); await write(`built/${name}.json`, JSON.stringify(r.guest)); await write(`built/${name}.pak.gz`, pak); say(`built ${name}`, r.program.pak.length, "->", pak.length);
 }
-await build(loadProject("desktop"), "desktop@laptop", LAPTOP); for (const b of BOARDS) { const p = projects.find((x) => x.id === b.project); if (!p) { console.warn(`no app ${b.project} yet`); continue; } await build(p, `${p.id}@${b.id}`, b); }
+await build(loadProject("desktop"), "desktop.laptop", LAPTOP); for (const b of BOARDS) { const p = projects.find((x) => x.id === b.project); if (!p) { console.warn(`no app ${b.project} yet`); continue; } await build(p, `${p.id}.${b.id}`, b); }
 // What the page's compiler needs to build them again after an edit.
 for (const p of projects) {
   for (const density of new Set(BOARDS.map((b) => b.density))) {
-    for (const name of p.images ?? []) { const i = await picture(variant(join(APPS, p.id, name), density)), b = new Uint8Array(4 + i.rgba.length); new DataView(b.buffer).setUint16(0, i.width, true); new DataView(b.buffer).setUint16(2, i.height, true); b.set(i.rgba, 4); await write(`images/${p.id}/${name}@${density}.rgba.gz`, gz(b)); }
-    for (const file of Object.values(p.raw ?? {})) await write(`raw/${p.id}/${file.replace(/[^\w.-]/g, "_")}@${density}.gz`, gz(await assets.raw(p.id, file, density)));
+    for (const name of p.images ?? []) { const i = await picture(variant(join(APPS, p.id, name), density)), b = new Uint8Array(4 + i.rgba.length); new DataView(b.buffer).setUint16(0, i.width, true); new DataView(b.buffer).setUint16(2, i.height, true); b.set(i.rgba, 4); await write(`images/${p.id}/${name}.${density}x.rgba.gz`, gz(b)); }
+    for (const file of Object.values(p.raw ?? {})) await write(`raw/${p.id}/${file.replace(/[^\w.-]/g, "_")}.${density}x.gz`, gz(await assets.raw(p.id, file, density)));
   }
 }
 // Real boards: the flasher, and the runtimes that `bun tools/firmware.ts` built.
 await bundle("src/device/index.ts", "flash.js", "esm"); for (const f of await lockedFirmware((why) => console.warn(`firmware left out: ${why}`))) await write(f.path, f.data);
+// A folder named after all that is in it: while a new version spreads over the site's servers, a page gets one or the other whole.
+const all = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? all(join(d, e.name)) : [join(d, e.name)])), sum = new Bun.CryptoHasher("sha256"); for (const f of all(join(OUT, "assets")).sort()) sum.update(`${f.slice(OUT.length)}\n`).update(readFileSync(f));
+const folder = `v/${sum.digest("hex").slice(0, 12)}/`; mkdirSync(join(OUT, "v")); renameSync(join(OUT, "assets"), join(OUT, folder)); const html = join(OUT, "index.html");
+writeFileSync(html, readFileSync(html, "utf8").replace("<html", `<html data-files="${folder}"`).replace('src="app.js"', `src="${folder}app.js"`)); say(folder);
 let files = 0, bytes = 0; const count = (d: string) => { for (const e of readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) count(join(d, e.name)); else { files++; bytes += statSync(join(d, e.name)).size; } }; count(OUT); say("dist", files, "files", bytes, "bytes");

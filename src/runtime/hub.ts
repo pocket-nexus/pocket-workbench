@@ -6,7 +6,7 @@ import { levels } from "./levels.ts";
 
 export interface HubOptions {
   boards: readonly Board[]; projects: Project[];
-  /** what a project compiles to when nobody has changed it, made ahead of time: `${project}@${board}` */
+  /** what a project compiles to when nobody has changed it, made ahead of time: `${project}.${board}` */
   prebuilt: (project: string, board: BoardId | "laptop") => Promise<Program | undefined>;
   compile: (project: Project, board: BoardShape) => Promise<Omit<CompileResult, "id">>;
   spawn: () => Worker; wasm: ArrayBuffer; desktop: Project | Program;

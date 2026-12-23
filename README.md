@@ -89,7 +89,8 @@ Useful addresses: `?board=tab5` opens a board, `?webgl` uses WebGL, `?inline` ru
 `bun tools/threert.ts <checkout of ThreeRT>` packages a build for the [ThreeRT](https://github.com/meshy-dev/ThreeRT) app.
 A ThreeRT binary you build yourself on macOS needs the `com.apple.security.cs.allow-jit` entitlement, which the released app
 has: without it all JavaScript and WebAssembly is interpreted, and the boards miss their frame rate.
-`bunx wrangler deploy` publishes `dist/`.
+`bunx wrangler deploy` publishes `dist/`. All that `index.html` loads lies in one folder named after its content (`dist/v/<hash>/`),
+so a page never mixes the files of two versions while a deployment spreads.
 
 ## Licence
 

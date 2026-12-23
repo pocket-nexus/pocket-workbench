@@ -3,6 +3,7 @@ import { ClampToEdgeWrapping, DataTexture, EquirectangularReflectionMapping, Gro
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { again } from "../again.ts";
 import { LAPTOP, type Board, type BoardId } from "../contract.ts";
 import { levels, total } from "../runtime/levels.ts";
 import { material, type LightMaps } from "./materials.ts";
@@ -13,10 +14,10 @@ export interface Key { id: BoardId; name: string; mesh: Object3D; push: Vector3;
 export interface Bench { scene: Scene; screens: Map<ScreenId, Screen>; keys: Key[]; /** eases screens and buttons; true while something moves */ tick(dt: number): boolean }
 
 export async function loadBench(base: string, boards: readonly Board[], renderer: WebGPURenderer, progress: (part: number) => void): Promise<Bench> {
-  let done = 0; const count = 9, step = <T>(p: Promise<T>) => p.then((x) => { progress(++done / count); return x; });
-  const picture = (name: string) => step(new TextureLoader().loadAsync(`${base}${name}`).then((t) => { t.flipY = false; t.colorSpace = NoColorSpace; t.wrapS = t.wrapT = ClampToEdgeWrapping; t.anisotropy = 4; return t; }));
+  let done = 0; const count = 9, step = <T>(get: () => Promise<T>) => again(get).then((x) => { progress(++done / count); return x; });
+  const picture = (name: string) => step(() => new TextureLoader().loadAsync(`${base}${name}`).then((t) => { t.flipY = false; t.colorSpace = NoColorSpace; t.wrapS = t.wrapT = ClampToEdgeWrapping; t.anisotropy = 4; return t; }));
   const set = async (name: string): Promise<LightMaps> => { const [day, lamp, open] = await Promise.all(["day", "lamp", "open"].map((k) => picture(`light-${name}-${k}.webp`))) as [Texture, Texture, Texture]; return { day, lamp, open }; };
-  const [gltf, table, things, room, back] = await Promise.all([step(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${base}bench.glb`)), set("table"), set("things"), step(new HDRLoader().loadAsync(`${base}room.hdr`)), step(new TextureLoader().loadAsync(`${base}room.webp`))]);
+  const [gltf, table, things, room, back] = await Promise.all([step(() => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${base}bench.glb`)), set("table"), set("things"), step(() => new HDRLoader().loadAsync(`${base}room.hdr`)), step(() => new TextureLoader().loadAsync(`${base}room.webp`))]);
   const scene = new Scene(); room.mapping = EquirectangularReflectionMapping; scene.environment = room; back.mapping = EquirectangularReflectionMapping; back.colorSpace = SRGBColorSpace; scene.background = back; scene.backgroundIntensity = 0.45;
 
   const screens = new Map<ScreenId, Screen>(), keys: Key[] = [], root = new Group(); scene.add(root);
