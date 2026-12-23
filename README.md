@@ -29,15 +29,36 @@ target takes only apps that MicroTS compiles to native code, because QuickJS doe
 
 ## The laptop
 
-Its desktop is a PocketJS app too, with three looks: 98, XP and Aqua. It has
+Its desktop is a PocketJS app too. The bar above it switches between three looks (98, XP and Aqua) and shows the desktop
+in full screen, without the laptop round it. "Edit its code" on a board, or a click on the laptop after you looked at a
+board, opens that board's code with the board beside it.
+
+![The laptop's desktop: an app's code, and the board that runs it in a window beside it](docs/laptop.webp)
+
+The desktop has
 
 - **Code**: an editor for every app's files. **Run** (Ctrl+S) builds the project in the browser and restarts the board.
   An app with an error does not replace the one that runs.
+- **Simulator**: a board in a window of its own. The mouse is a finger on its screen, and its keys are below.
 - **DevTools**: the running app's tree with styles and layout, a time line that goes back frame by frame, frame times,
   and a console that evaluates in the app.
-- **Console**, **Screen** (a board's live picture), **Device Manager**, and **Appearance** for the looks.
+- **USB Board**: connects a [real board](#real-boards), and Run writes to it.
+- **Console**, **Device Manager**, and **Appearance** for wallpapers.
 
 Edits stay in your browser. **Revert** returns to the original.
+
+## Real boards
+
+The Tab5, CoreP4X, StopWatch and StickS3 also take an app from the page over Web Serial (Chrome or Edge on a computer).
+Each has one generic runtime (`firmware/`): the board's target from `@pocketjs/targets`, which runs the bundle in a flash
+partition of its own, checked by its hash and read in place. The flasher (`src/device/`) writes the runtime once, and after
+that the 256 KiB pieces of the app that changed. The board's former firmware is overwritten; its NVS partition is kept.
+An empty or damaged partition, or an app that stops the board twice while it starts, gives a screen that says so.
+
+`bun tools/firmware.ts [board...]` builds the runtimes into `.build/firmware/`. It needs ESP-IDF 6.0, and Espressif's Rust
+toolchain for the ESP32-S3. `firmware/firmware.lock.json` pins their SHA-256, and `bun run build` adds those that match.
+`bun tools/firmware.ts --qemu && bun tools/firmware-qemu.ts` writes a runtime and an app to QEMU's ESP32-S3 with the same
+flasher and starts them. QEMU has no ESP32-P4. None of the four has been written on real hardware yet.
 
 ## Working on it
 
@@ -58,6 +79,7 @@ boards, without the 3D picture and takes screenshots.
 | `src/desktop/` | The laptop's desktop: windows, themes, editor, DevTools |
 | `src/runtime/` | Boards as workers, and the hub that connects them to the laptop |
 | `src/compiler/` | PocketJS's compiler for the browser, tested against the official build frame by frame |
+| `src/device/`, `firmware/` | Real boards: the flasher and the runtimes it writes |
 | `src/scene/`, `src/page/` | The bench in three.js (WebGPU, or WebGL 2 where there is none) and the page |
 | `tools/scene/` | Models, and the path tracer that makes the light maps |
 | `tools/icons/` | The three icon sets, drawn in code |

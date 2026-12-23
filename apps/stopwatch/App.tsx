@@ -8,6 +8,7 @@ import { Stopwatch } from "./Stopwatch";
 import { WatchFace, createHabits } from "./WatchFace";
 import { createTimer } from "./timer";
 
+const ACCENT = "#ff9f43";
 const WIDTH = 466;
 
 export default function App() {
@@ -32,8 +33,8 @@ export default function App() {
   return (
     <View class="w-full h-full bg-black overflow-hidden">
       <View class="absolute left-0 top-0 w-[932] h-[466]" style={{ translateX: -pages.offset() }}>
-        <Stopwatch timer={timer} />
-        <WatchFace habits={habits} timer={timer} active={onFace()} />
+        <Stopwatch timer={timer} accent={ACCENT} />
+        <WatchFace habits={habits} timer={timer} accent={ACCENT} active={onFace()} />
       </View>
       <View class="absolute left-[221] top-[388] flex-row gap-[8]">
         <View class={onFace() ? "w-[8] h-[8] rounded-full bg-[#4a4a54]" : "w-[8] h-[8] rounded-full bg-white"} />

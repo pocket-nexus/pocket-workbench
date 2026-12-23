@@ -27,5 +27,6 @@ describe("the editor", () => {
     await e.type("?"); expect(e.heard()[0]).toStartWith('"const width = 90;!?'); await e.key("Control+z"); expect(e.heard()[0]).toStartWith('"const width = 90;!\\n');
   });
   test("read only: no change, but copy", async () => { const e = await open("readOnly"); await e.click(490, 12, 3); await e.type("x"); await e.key("Backspace"); await e.key("Meta+c"); expect(e.heard().filter((l) => !l.startsWith("at"))).toEqual(["copy const width = 90;\n"]); });
+  test("the mouse may pass the room above the first line", async () => { const e = await open(); for (const y of [40, 3, 1, 0, 12]) await e.hover(200, y); await e.click(490, 12); expect(e.heard()).toContain("at 1 18 0"); });
   test("at rest only the caret is drawn", async () => { const e = await open(); await e.frames(60); const before = e.pictures(); await e.frames(120); expect(e.pictures() - before).toBeLessThanOrEqual(5); });
 });

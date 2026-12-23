@@ -293,7 +293,21 @@ function board(id: BoardId, size: number): Grid {
   if (id === "d125" && size > 16) for (const [a, b] of [[1, 1], [w - 2, 1], [1, h - 2], [w - 2, h - 2]]) g.dot(x + a!, y + b!, STRAW); return g;
 }
 
+/** A USB plug that points up, its cable to the right. */
+function plug(s: number): Grid {
+  const g = new Grid(s), k = pick(s, 1, 2, 3), cx = pick(s, 6, 13, 19), tw = pick(s, 5, 9, 13), bw = pick(s, 9, 15, 23), y = pick(s, 1, 2, 3), th = pick(s, 3, 6, 9), bh = pick(s, 7, 13, 20), at = (w: number) => cx - (w >> 1), end = y + th + bh, sw = pick(s, 3, 5, 7), sh = pick(s, 1, 3, 4);
+  const wire = [[cx, end + sh], [cx, end + sh + pick(s, 1, 2, 3)], [cx + pick(s, 1, 2, 3), end + sh + pick(s, 2, 4, 6)], [cx + pick(s, 3, 6, 10), end + sh + pick(s, 2, 4, 6)], [cx + pick(s, 4, 8, 13), end + sh + pick(s, 1, 2, 3)], [cx + pick(s, 4, 8, 13), end - pick(s, 1, 2, 3)], [cx + pick(s, 5, 10, 16), end - pick(s, 3, 5, 7)], [cx + pick(s, 7, 14, 22), end - pick(s, 3, 5, 7)]] as Point[];
+  layer(g, (l) => { for (let i = 0; i < Math.max(1, k); i++) for (let j = 0; j < Math.max(1, k); j++) l.line(wire.map(([a, b]) => [a + i, b + j]), i + j === 0 && k > 1 ? SILVER : GREY); }, K);
+  layer(g, (l) => l.fill(at(sw), end, sw, sh + 1, GREY).col(at(sw), end, sh + 1, SILVER));
+  layer(g, (l) => { l.fill(at(tw), y, tw, th + 1, SILVER).row(at(tw), y, tw, W).col(at(tw), y, th + 1, W).col(at(tw) + tw - 1, y + 1, th, GREY); if (s > 16) l.fill(at(tw) + 2, y + 2, tw - 4, pick(s, 1, 1, 2), DIM); });
+  layer(g, (l) => { l.fill(at(bw), y + th, bw, bh, SILVER).row(at(bw), y + th, bw, W).col(at(bw), y + th, bh, W).row(at(bw), end - 1, bw, GREY).col(at(bw) + bw - 1, y + th, bh, GREY); for (const [a, b] of [[0, 0], [bw - 1, 0], [0, bh - 1], [bw - 1, bh - 1]]) l.dot(at(bw) + a!, y + th + b!, undefined); });
+  const top = y + th; if (s === 16) g.col(cx, top + 1, 5, NAVY).dot(cx - 2, top + 2, NAVY).dot(cx - 2, top + 3, NAVY).dot(cx - 1, top + 4, NAVY).dot(cx + 2, top + 1, NAVY).dot(cx + 2, top + 2, NAVY).dot(cx + 1, top + 3, NAVY);
+  else { const q = pick(s, 1, 1, 2), n = pick(s, 1, 9, 14); g.fill(cx - (q >> 1), top + 2, q, n, NAVY).fill(cx - 1 - (q >> 1), top + n + 1, q + 2, q + 1, NAVY).fill(cx - 1 - (q >> 1), top + 2 + q, q + 2, 1, NAVY); for (const [d, from] of [[-1, 0.42], [1, 0.26]] as const) { const r = pick(s, 1, 4, 6), Y = Math.round(top + 2 + n * from); for (let i = 0; i < q; i++) g.line([[cx - (q >> 1) + i, Y + r + q], [cx - (q >> 1) + i + d * r, Y + q], [cx - (q >> 1) + i + d * r, Y - q]], NAVY); g.fill(cx - (q >> 1) + d * r - 1, Y - q - 1, q + (d < 0 ? 2 : 2), q + 1, NAVY); } }
+  return g;
+}
+
 const things: Partial<Record<IconName, (size: number) => Grid>> = {
+  usb: plug,
   computer, devices: chipBoard, devtools: bug, console: terminal, screen: panel, appearance: palette, help: book, globe, trash: bin, settings: gears, folder: (s) => folder(s, false), "folder-open": (s) => folder(s, true),
   "file-code": (s) => sheet(s, (g, x, y, w, h) => { if (s > 16) text(g, x + pick(s, 0, 3, 5), y + pick(s, 0, 7, 9), pick(s, 0, 2, 3), PROGRAM.slice(0, 4)); const [bw, bh] = pick(s, [8, 5], [14, 7], [18, 9]); sign(g, x + ((w - bw + 1) >> 1), y + h - bh - pick(s, 2, 4, 6), TICK_BRACKETS[s]!, BLUE); }),
   "file-image": (s) => sheet(s, (g, x, y, w) => { const m = pick(s, 1, 3, 4), top = pick(s, 4, 9, 13), ph = pick(s, 7, 14, 21); g.frame(x + m, y + top, w - 2 * m, ph, K); scene(g, x + m + 1, y + top + 1, w - 2 * m - 2, ph - 2); }),

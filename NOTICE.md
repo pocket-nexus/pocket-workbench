@@ -12,6 +12,11 @@ The rest comes from others:
 | The room that surfaces mirror, and its light | Poly Haven: `carpentry_shop_02` | CC0 |
 | PocketJS runtime, compiler and fonts | [`@pocketjs/framework`](https://www.npmjs.com/package/@pocketjs/framework) | MIT; Inter, JetBrains Mono: OFL 1.1; W95FA: OFL 1.1 |
 | three.js, Babel, opentype.js, fflate | npm | MIT |
+| Loader for real boards, with the flasher stubs in it | [`esptool-js`](https://www.npmjs.com/package/esptool-js), Espressif | Apache-2.0; its pako: MIT and Zlib |
+| In the runtimes for real boards (`assets/firmware/` on the site) | [ESP-IDF](https://github.com/espressif/esp-idf), Espressif | Apache-2.0; parts of others as its [copyright page](https://docs.espressif.com/projects/esp-idf/en/v6.0/esp32s3/COPYRIGHT.html) lists them |
+| | Espressif's components for LCDs, touch, audio codecs and Ethernet PHYs | Apache-2.0 |
+| | [QuickJS-ng](https://github.com/quickjs-ng/quickjs) | MIT |
+| | Board support of M5Stack's boards in [`@pocketjs/targets`](https://www.npmjs.com/package/@pocketjs/targets) | MIT; parts BSD-2-Clause and BSD-3-Clause, in the `licenses` folders there |
 
 `tools/scene/bake.ts` turns the models into `assets/bench.glb` and its light maps. The originals are not in this
 repository; download them under the names above (1k glTF as `.glb`, 2k textures as `<name>_{diff,nor,rough}.jpg`, the 2k

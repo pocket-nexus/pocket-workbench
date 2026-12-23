@@ -6,6 +6,7 @@
   "description": "A 3D workbench in the browser: every board on it runs a real PocketJS app, and the laptop debugs them.",
   "dependencies": {
     "@pocketjs/framework": "0.18.0",
+    "esptool-js": "^0.7.1",
     "fflate": "^0.8.4",
     "three": "^0.187.0"
   },
@@ -16,6 +17,7 @@
     "@pocketjs/targets": "0.2.0",
     "@types/bun": "^1.5.0",
     "@types/three": "^0.187.0",
+    "@types/w3c-web-serial": "^1.0.9",
     "meshoptimizer": "^1.3.0",
     "puppeteer-core": "^26.3.0",
     "sharp": "^0.35.6",

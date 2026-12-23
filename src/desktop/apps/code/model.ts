@@ -1,8 +1,8 @@
 // What the Code window works on. It lives outside the window: closing it loses no text.
 import { createMemo, createSignal } from "solid-js";
 import type { Diagnostic } from "../../../contract.ts";
-import { board, project } from "../../actions.ts";
-import { builds, revert, run, save, sources, status, type Source } from "../../bench.ts";
+import { board, project, runProject } from "../../actions.ts";
+import { builds, revert, save, sources, status, type Source } from "../../bench.ts";
 import { errorsIn, firstLine, firstSetting, placeIn } from "../../lib/words.ts";
 
 /** Where the editor should go. A new object each time, so the same place can be asked for twice. */
@@ -44,9 +44,9 @@ const forget = () => setDrafts((all) => Object.fromEntries(Object.entries(all).f
 const [ran, setRan] = createSignal(false);
 /** The visitor has run something: the first hint has done its work. */
 export { ran };
-export function saveAndRun() { for (const path of paths()) if (isDraft(path)) save(project(), path, text(path)); forget(); setRan(true); run(board(), project()); }
+export function saveAndRun() { for (const path of paths()) if (isDraft(path)) save(project(), path, text(path)); forget(); setRan(true); runProject(project()); }
 /** The shipped text again, and on the board. */
-export function revertAll() { forget(); revert(project()); run(board(), project()); }
+export function revertAll() { forget(); revert(project()); runProject(project()); }
 
 const NOTHING: readonly Diagnostic[] = [];
 /** The last build of this project on this board. */

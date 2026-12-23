@@ -15,7 +15,7 @@ import { active, desktopTakesKeys, open, type AppId } from "../windows.ts";
 interface Shortcut { id: AppId; title: string; mac: string; icon: IconName }
 const ICONS: Shortcut[] = [
   { id: "devices", title: "My Boards", mac: "Boards", icon: "computer" }, { id: "explorer", title: "My Projects", mac: "Projects", icon: "folder" }, { id: "code", title: "Code", mac: "Code", icon: "editor" },
-  { id: "devtools", title: "DevTools", mac: "DevTools", icon: "devtools" }, { id: "console", title: "Console", mac: "Console", icon: "console" }, { id: "screen", title: "Screen", mac: "Screen", icon: "screen" }, { id: "about", title: "Welcome", mac: "Welcome", icon: "help" },
+  { id: "devtools", title: "DevTools", mac: "DevTools", icon: "devtools" }, { id: "console", title: "Console", mac: "Console", icon: "console" }, { id: "screen", title: "Simulator", mac: "Simulator", icon: "screen" }, { id: "usb", title: "USB Board", mac: "USB Board", icon: "usb" }, { id: "about", title: "Welcome", mac: "Welcome", icon: "help" },
 ];
 export const CELL = { w: 76, h: 72 };
 const [places, setPlaces] = createSignal<Readonly<Partial<Record<AppId, { x: number; y: number }>>>>({});

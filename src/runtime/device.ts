@@ -22,7 +22,7 @@ const LATE = 0.1;
 
 export class Device {
   readonly worker: Worker; state: "booting" | "running" | "stopped" = "booting";
-  frame = 0; ms = 0; memory = 0; cursor = "default"; fps = 0;
+  frame = 0; ms = 0; memory = 0; cursor = "default"; fps = 0; /** a turn is out */ get busy() { return this.asked !== 0; }
   private asked = 0; private due = 0; private last = 0; private turns = 0; private second = 0;
   private readonly contacts = new Map<number, Contact & { seen: boolean; up: boolean }>();
   private pointerAt: { x: number; y: number } | null = null; private held = 0; private latched = 0; private wheel: [number, number] = [0, 0];
@@ -80,6 +80,7 @@ export class Device {
   // ---- DevTools and the desktop ----
   dev(line: string) { this.post({ t: "dev", line }); }
   listen(on: boolean) { this.post({ t: "listen", on }); }
+  redraw() { this.post({ t: "redraw" }); }
   bench(message: BenchToDesktop) { this.post({ t: "bench", message }); }
   preview(id: import("../contract.ts").BoardId, width: number, height: number, rgba: ArrayBuffer) { this.post({ t: "preview", id, width, height, rgba }, [rgba]); }
   stop() { if (this.state === "stopped") return; this.state = "stopped"; this.fps = 0; this.worker.onmessage = null; this.worker.terminate(); }

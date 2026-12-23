@@ -95,7 +95,14 @@ function board(s: Sheet, id: BoardId): string {
 }
 const lines = (d: string, w: number) => path(d, stroke("#8f9aab", w)), brackets = (w: number) => path("M-3.6 -4.4L-8.4 0L-3.6 4.4M3.6 -4.4L8.4 0L3.6 4.4", stroke("#2d6fd2", w, cap));
 
+/** White, as the cables of those years: only the sign is grey. */
+function plug(s: Sheet): string {
+  const P = S.PLUG, sign = (c: string, w: number) => path(P.sign, stroke(c, w, cap)) + P.ends.map(([x, y, r]) => path(oval(x, y, r), fill(c))).join("") + path(rect(P.square[0], P.square[1], P.square[2], P.square[2]), fill(c)) + path(P.arrow, fill(c)), white = s.across([0, "#e4e8ee"], [0.3, "#ffffff"], [0.7, "#f4f6f9"], [1, "#b9c0cb"]);
+  const wire = path(P.cable, stroke("#6b7482", 4.4, cap)) + path(P.cable, stroke("#e6e9ee", 3.5, cap)) + group(path(P.cable, stroke("#ffffff", 1.2, cap)), "translate(-.5 -.6)");
+  return group(wire + solid(s, P.sleeve, "#dfe3e9", { paint: white }) + solid(s, P.tip, "#b4bbc5", { paint: s.across([0, "#8d95a1"], [0.25, "#f4f6f8"], [0.6, "#bcc3cd"], [1, "#79818d"]) }) + path("M-2.6 -16.8H2.6", stroke("#555d69", 1.1, cap)) + solid(s, P.body, "#e8ebf0", { paint: white }) + group(sign("#ffffff", 1.25), "translate(0 .6)") + sign("#8a93a1", 1.25), "translate(24 19.9) rotate(24) scale(.8)");
+}
 const big: Partial<Record<IconName, Draw>> = {
+  usb: plug,
   computer: laptop, devices: circuit, console: terminal, screen: panel, trash: basket, folder: (s) => folder(s, false), "folder-open": (s) => folder(s, true),
   "file-code": (s) => page(s, codeLines(-12, -14, 4, 1.1, 1.3) + group(brackets(2.8), "translate(0 12)")),
   "file-image": (s) => page(s, photo(s, -13, -9, 26, 23) + path(rect(-13, -9, 26, 23), stroke("#00000070", 0.4))),
@@ -119,6 +126,7 @@ function board16(s: Sheet, id: BoardId): string {
   return group(knobs + solid(s, rect(-b.w / 2, -b.h / 2, b.w, b.h, b.r), b.rim, { width: u, edge: 0.8 }) + path(pane, fill("#07070c")) + lit(s, inner, "", true) + gloss(s, pane, -gw / 2, y - gh / 2, gw, gh, 0.22) + (slim ? path(rect(-6.4, 12.4, 12.8, 4.6, 2), fill("#3f9cff")) : ""), `translate(8 7.5) scale(${z * (slim ? 1.24 : 1)} ${z})`);
 }
 const small: Partial<Record<IconName, Draw>> = {
+  usb: (s) => { const w = "M7.5 11.6C7.5 14 9 14.6 10.6 14.6C13 14.6 12.6 12 15 11.8"; return group(path(w, stroke("#5c6573", 2, cap)) + path(w, stroke("#eef0f4", 1.2, cap)) + small16(s, rect(5.25, 0.75, 4.5, 4, 1), "#b4bbc5") + small16(s, rect(3.5, 3.75, 8, 8, 1.7), "#eceff3", { paint: s.across([0, "#dfe3ea"], [0.35, "#ffffff"], [1, "#bcc3cd"]) }) + path("M7.5 10V5.5M7.5 8.8L5.5 7.4V6.6M7.5 8.1L9.5 6.8V6", stroke("#6b7482", 0.9, cap)), "translate(-1.1 .1) scale(.96)"); },
   computer: (s) => small16(s, rect(2.25, 1.25, 11.5, 9.5, 0.9), "#c9ced6") + path(rect(3.5, 2.5, 9, 7), `fill="${s.down("#1c58b4", "#6cb0f0", "#c4e4ff")}"`) + path("M3.5 2.5h9v2.4q-4 .4-9 2.4z", fill("#ffffff48")) + small16(s, soft([[2.25, 10.75], [13.75, 10.75], [15.2, 13.25], [0.8, 13.25]], 0.5), "#cdd2d9", { paint: s.down("#a9b0ba", "#f0f2f5") }) + path("M3 11.75h10", stroke("#59616d", 0.6)),
   folder: (s) => small16(s, soft([[1.25, 3.6], [1.75, 1.75], [6, 1.75], [7, 3.25], [14.75, 3.25], [14.75, 12], [1.25, 12]], 0.7), "#4c92d8") + small16(s, rect(0.75, 4.75, 14.5, 8.5, 0.8), "#62a9ea", { paint: s.down("#b4dbfc", [0.5, "#74b6f1"], "#4c94dd") }),
   "folder-open": (s) => small16(s, soft([[1.75, 3.6], [2.25, 1.75], [6.4, 1.75], [7.4, 3.25], [14.25, 3.25], [14.25, 12], [1.75, 12]], 0.7), "#4c92d8") + small16(s, rect(3.25, 4.25, 9.5, 6), "#ffffff", { paint: s.down("#ffffff", "#e2e8f0") }) + small16(s, soft([[0.75, 6.75], [15.25, 6.75], [14, 13.25], [2, 13.25]], 0.7), "#62a9ea", { paint: s.down("#b4dbfc", [0.5, "#74b6f1"], "#4c94dd") }),

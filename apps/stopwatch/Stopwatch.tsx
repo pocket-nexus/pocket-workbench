@@ -4,12 +4,11 @@ import { Focusable, Image, Text, View, type NodeMirror } from "@pocketjs/framewo
 import { Digits } from "./Digits";
 import { MINUTE, clock, hundredths, type Lap, type Timer } from "./timer";
 
-const ACCENT = "#ff9f43";
 const BEST = "#5ee08a";
 const SLOWEST = "#ff6b6b";
 const ROWS = 3;
 
-export function Stopwatch(props: { timer: Timer }) {
+export function Stopwatch(props: { timer: Timer; accent: string }) {
   const { elapsed, running, laps, lapTime, toggle, lapOrReset } = props.timer;
   const turns = () => elapsed() / MINUTE;
   const angle = () => (turns() % 1) * 360;
@@ -41,7 +40,7 @@ export function Stopwatch(props: { timer: Timer }) {
     <View class="absolute left-0 top-0 w-[466] h-[466] overflow-hidden">
       <View class="absolute left-[10] top-[10] w-[446] h-[446] bg-[#26262d] arc-start-[0] arc-sweep-[360] arc-width-[16]" />
       <View class="absolute left-[10] top-[10] w-[446] h-[446] arc-width-[16]"
-        style={{ bgColor: ACCENT, arcStart: filling() ? 0 : angle(), arcSweep: (filling() ? angle() : 360 - angle()) || 0.1 }} />
+        style={{ bgColor: props.accent, arcStart: filling() ? 0 : angle(), arcSweep: (filling() ? angle() : 360 - angle()) || 0.1 }} />
       <Image src="dial.png" class="absolute left-[-23] top-[-23] w-[512] h-[512]" />
       <For each={laps().slice(-12)}>{(lap) => (
         <View class="absolute left-[14] top-[14] w-[438] h-[438] bg-white arc-sweep-[0.1] arc-width-[6]" style={{ arcStart: ((lap.end / MINUTE) % 1) * 360 }} />
@@ -52,7 +51,7 @@ export function Stopwatch(props: { timer: Timer }) {
         <Text class="text-base text-[#8b8b94]">{laps().length ? `Lap ${laps().length + 1}` : "Stopwatch"}</Text>
         <Show when={laps().length}>
           <View class="w-[92]">
-            <Text class="text-xl font-bold" style={{ textColor: ACCENT }}>{clock(lapTime()) + hundredths(lapTime())}</Text>
+            <Text class="text-xl font-bold" style={{ textColor: props.accent }}>{clock(lapTime()) + hundredths(lapTime())}</Text>
           </View>
         </Show>
       </View>
@@ -75,7 +74,7 @@ export function Stopwatch(props: { timer: Timer }) {
         <Text class="text-lg font-bold text-white">{running() || !elapsed() ? "Lap" : "Reset"}</Text>
       </Focusable>
       <Focusable class="absolute left-[237] top-[336] w-[100] h-[44] rounded-[22] active:opacity-60 items-center justify-center"
-        style={{ bgColor: running() ? "#ffffff" : ACCENT }} onPress={toggle}>
+        style={{ bgColor: running() ? "#ffffff" : props.accent }} onPress={toggle}>
         <Text class="text-lg font-bold text-black">{running() ? "Stop" : elapsed() ? "Resume" : "Start"}</Text>
       </Focusable>
     </View>

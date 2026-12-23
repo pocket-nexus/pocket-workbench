@@ -93,7 +93,7 @@ export function CodeEditor(props: CodeEditorProps) {
   const layouts = createMemo(() => (cell(), new WeakMap<Line, Row>())), measure = (c: string) => getOps().measureText(c, slot());
   /** What a line looks like, with the text an input method is composing. */
   const row = (line: number): Row => {
-    version(); const b = buffer(), p = preedit(); if (line >= b.lines.length) return EMPTY;
+    version(); const b = buffer(), p = preedit(); if (line < 0 || line >= b.lines.length) return EMPTY; // the room above the first line is no line
     if (p && head().line === line) { const { col } = head(), text = b.lines[line]!.slice(0, col) + p.text + b.lines[line]!.slice(col); return layoutRow(text, b.syntax.read(text, b.syntax.start(line)), cell(), measure); }
     const read = b.syntax.line(line); let r = layouts().get(read); if (!r) layouts().set(read, (r = layoutRow(b.lines[line]!, read, cell(), measure))); return r;
   };
