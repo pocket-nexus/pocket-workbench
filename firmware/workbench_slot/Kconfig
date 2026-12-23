@@ -1,0 +1,11 @@
+menu "Workbench runtime"
+    config WORKBENCH_KEY_A
+        int "GPIO of the key that is CIRCLE, active low (-1: none)"
+        default -1
+    config WORKBENCH_KEY_B
+        int "GPIO of the key that is CROSS, active low (-1: none)"
+        default -1
+    config WORKBENCH_JS_HEAP
+        int "Least memory limit of the JS heap, bytes"
+        default 0
+endmenu
