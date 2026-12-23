@@ -30,7 +30,7 @@ export function UsbBoard(p: { win: Win }) {
       case "none": return { title: "Run your app on a real board", text: "Connect the board to this computer with a USB cable and choose its port. The browser shows this page only the port you pick." };
       case "asking": return { title: "Choose the board's port", text: "The browser now lists the ports of this computer. The board is often called USB JTAG/serial debug unit. If the list stays empty, try another cable: some of them only charge." };
       case "checking": return { title: "Looking at the board", text: "The page asks the chip what it is and reads what is installed. Nothing is written yet." };
-      case "which": return { title: `${/^[aeiou]/i.test(chip()) ? "An" : "A"} ${chip()}. Which board is it?`, text: "Installing replaces the firmware that is on the board now. To go back, write the maker's firmware again with the maker's tool." };
+      case "which": { const [one, ...more] = s.boards ?? []; return { title: `${/^[aeiou]/i.test(chip()) ? "An" : "A"} ${chip()}. ${more.length || !one ? "Which board is it?" : `Is it a ${boardOf(one)?.name}?`}`, text: "Installing replaces the firmware that is on the board now; the maker's tool brings that back. Other boards have this chip too: install only if yours is shown here." }; }
       case "writing": return { title: s.step === "start" ? `Starting the ${name()}` : `Writing to the ${name()}`, text: "Leave the cable in until this is done." };
       case "ready": return { title: `The ${name()} is connected`, text: `Run in Code now starts the app here and on the board. What the board prints is in the Console.` };
       case "failed": return { title: "That did not work", text: s.error ?? "The connection stopped." };

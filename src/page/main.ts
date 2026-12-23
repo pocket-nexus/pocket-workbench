@@ -50,7 +50,7 @@ async function start() {
 
   const rig = new Rig(), scene = bench.scene, lamp = new SpotLight(0xffbd75, 0, 0, 1, 0.75); lamp.position.set(0.3426, 0.6498, -0.2523); lamp.target.position.set(0.02, 0, 0); scene.add(lamp, lamp.target);
   let dirty = true, lampOn = store.get("lamp") !== "off", lampAt = 0;
-  const usb = new UsbBoard({ ports: navigator.serial, boards: BOARDS, changed: () => hub.usbChanged(), log: (id, line) => hub.usbLog(id, line), async load() { const m = (await import(`${BASE}flash.js`)) as typeof import("../device/index.ts"); return { pack: m.pack, link: (port) => new m.Flasher(port, { load: (path) => fetchBytes(`firmware/${path}`) }) } satisfies Flashing; } });
+  const usb = new UsbBoard({ ports: navigator.serial, boards: BOARDS, changed: () => hub.usbChanged(), log: (id, line) => hub.usbLog(id, line), async load() { const m = (await import(`${BASE}flash.js`)) as typeof import("../device/index.ts"); return { pack: m.pack, link: (port) => new m.Flasher(port, { load: fetchBytes }) } satisfies Flashing; } });
   const hub: Hub = new Hub({
     usb,
     boards: BOARDS, projects, wasm, desktop: desktop(framework), store, language: navigator.language, spawn, budget: INLINE ? 7 : undefined,
