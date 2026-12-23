@@ -6,6 +6,8 @@ import { Waveform } from "./Waveform";
 import { createPlayer } from "./player";
 import { TRACKS } from "./tracks";
 
+const FLOOR = "#07060c";
+
 export default function App() {
   const player = createPlayer();
   const { place, index, track, playing, go, toggle } = player;
@@ -25,7 +27,7 @@ export default function App() {
   }));
 
   return (
-    <View ref={room} class="w-full h-full bg-gradient-to-b from-[#1b1730] to-[#07060c]">
+    <View ref={room} class="w-full h-full bg-gradient-to-b from-[#1b1730] to-[#07060c]" style={{ gradTo: FLOOR }}>
       <Text class="absolute left-[28] top-[16] text-base font-bold text-white">{`${index() + 1} of ${TRACKS.length}`}</Text>
       <View class="absolute left-[252] top-[17] w-[200] flex-row justify-end">
         <Text class="text-sm text-[#b9b3c7]">Demo without sound</Text>

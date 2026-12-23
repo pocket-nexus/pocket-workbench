@@ -3,7 +3,7 @@ import { createEffect, createMemo, createSignal, Match, onCleanup, onMount, Show
 import { View } from "@pocketjs/framework/solid/components";
 import { onFrame } from "@pocketjs/framework/solid/lifecycle";
 import type { Board } from "../../../contract.ts";
-import { board, openBoard, pickBoard, projectOn } from "../../actions.ts";
+import { board, debugBoard, openBoard, projectOn } from "../../actions.ts";
 import { boardOf, dev, lookAt, onDevLine, onStatus, power, projectTitle, select, send, sources, status } from "../../bench.ts";
 import { Console, type ConsoleRow } from "../../debug/Console.tsx";
 import { createDebugClient, findSource, type Evaluation, type TreeNode } from "../../debug/client.ts";
@@ -74,7 +74,7 @@ function Inspector(p: { win: Win; board: Board }) {
   return (
     <>
       <ToolBar>
-        <BoardPicker value={id} choose={pickBoard} width={130} />
+        <BoardPicker value={id} choose={(to) => debugBoard(to, false)} width={130} />
         <Tool icon={client.paused() ? "run" : "pause"} label={client.paused() ? "Resume" : "Pause"} press={toggle} disabled={!alive()} tip="Stop time on the board, or go on (F8)" />
         <Tool icon="rewind" press={() => client.step(-1)} disabled={!alive() || client.first() > 0} tip="One frame back (Shift+F10)" />
         <Tool icon="step" press={() => client.step(1)} disabled={!alive()} tip="One frame forward (F10)" />

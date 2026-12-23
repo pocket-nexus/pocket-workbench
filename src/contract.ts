@@ -92,7 +92,9 @@ export type ToDevice =
   | { t: "listen"; on: boolean }
   /** page -> desktop */
   | { t: "bench"; message: BenchToDesktop }
-  | { t: "preview"; id: BoardId; width: number; height: number; rgba: ArrayBuffer };
+  | { t: "preview"; id: BoardId; width: number; height: number; rgba: ArrayBuffer }
+  /** send the picture again with the next turn, also when nothing changed */
+  | { t: "redraw" };
 export type FromDevice =
   | { t: "ready"; ms: number }
   /** `pixels` is absent when nothing changed. RGBA, width*density x height*density, top row first. */
@@ -116,14 +118,20 @@ export type DesktopToBench =
   | { t: "save"; project: string; path: string; text: string }
   /** the shipped text again, answered with `project` */
   | { t: "revert"; project: string }
-  /** compile the project and start it on the board, answered with `built` */
-  | { t: "run"; id: BoardId; project: string }
+  /** compile the project and start it on the board, answered with `built`. With `usb` the build also goes to the board on the cable */
+  | { t: "run"; id: BoardId; project: string; usb?: boolean }
+  /** a real board: ask the visitor for its port, say which board it is, let it go */
+  | { t: "usb"; do: "connect" | "disconnect" } | { t: "usb"; do: "name"; id: BoardId }
+  /** the page shows the laptop's screen alone */
+  | { t: "full" }
   | { t: "power"; id: BoardId; on: boolean }
   | { t: "reboot"; id: BoardId }
   /** a line of the DevTools protocol (docs/DEVTOOLS.md) for the selected board: pause, resume, step, getTree, inspect, eval, dumpTape, seek, replay */
   | { t: "dev"; id: BoardId; line: string }
-  /** live picture of a board, about 20 a second, through takePreview(); null stops it */
-  | { t: "watch"; id: BoardId | null }
+  /** live picture of a board through takePreview(), as often as the desktop keeps up. `pixels`: how wide it is drawn; the picture is at least as fine */
+  | { t: "watch"; id: BoardId; on: boolean; pixels?: number }
+  /** a finger on a board's screen, in its logical pixels */
+  | { t: "touch"; id: BoardId; phase: "down" | "move" | "up" | "cancel"; x: number; y: number }
   /** the camera goes to a board, or back to the laptop / the whole bench */
   | { t: "look"; at: BoardId | "laptop" | "bench" }
   /** a physical key of a board */
@@ -138,17 +146,33 @@ export type BenchToDesktop =
   | { t: "saved"; project: string; path: string }
   | { t: "built"; id: BoardId; project: string; ok: boolean; ms: number; bytes: number; diagnostics: Diagnostic[] }
   | { t: "dev"; id: BoardId; line: string }
-  | { t: "log"; id: BoardId; level: "log" | "warn" | "error"; text: string; frame: number }
+  | { t: "log"; id: BoardId; level: "log" | "warn" | "error"; text: string; frame: number; /** from the board on the cable */ usb?: boolean }
+  | { t: "usb"; usb: Usb }
+  /** chosen on the page */
+  | { t: "theme"; theme: ThemeId }
   /** the visitor asked for this board's source (Code) or its insides (DevTools) */
   | { t: "show"; id: BoardId; app: "code" | "devtools" };
+
+/** A real board on a USB cable, as the page's flasher sees it (src/device/flasher.ts). */
+export interface Usb {
+  /** none: not connected. which: found, but its chip is on more than one board. ready: connected, `project` runs on it if it is set */
+  state: "none" | "asking" | "checking" | "which" | "ready" | "writing" | "failed";
+  /** why this browser cannot do it */ cannot?: string;
+  chip?: string; board?: BoardId; /** what it may be */ boards?: BoardId[];
+  /** the version of PocketJS's runtime on it; without one the next Run replaces its firmware */ runtime?: string;
+  project?: string; step?: "connect" | "check" | "runtime" | "app" | "start"; /** 0 to 1 within the step */ part?: number;
+  error?: string;
+}
+/** Boards whose app a browser can write: an Espressif chip, and a JavaScript engine on it. */
+export const FLASHABLE: readonly BoardId[] = ["tab5", "stopwatch", "sticks3", "corep4x"];
 
 /** `globalThis.__bench` in the laptop's guest. Poll once a frame. */
 export interface BenchBridge {
   send(message: DesktopToBench): void;
   /** the next message, or undefined */
   receive(): BenchToDesktop | undefined;
-  /** the newest picture of the watched board: RGBA in a power-of-two texture of at most 512 a side, the picture in its top left `width` x `height` */
-  takePreview(): { id: BoardId; width: number; height: number; textureWidth: number; textureHeight: number; rgba: Uint8Array } | undefined;
+  /** a watched board's newest picture, RGBA; undefined when it has not changed since the last call */
+  takePreview(id: BoardId): { width: number; height: number; rgba: Uint8Array } | undefined;
 }
 /** The desktop's own screen. */
 export const LAPTOP = { target: "workbench-laptop", width: 1024, height: 640, density: 2, hz: 60, touch: false, pointer: true } as const;

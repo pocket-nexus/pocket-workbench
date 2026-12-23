@@ -3,7 +3,7 @@
 import { createWasmUi } from "pocketjs/platforms/web/wasm-ops.js";
 import { canvasRasterizer, installRuntimeGlyphs } from "pocketjs/platforms/web/runtime-glyphs.js";
 import { levels, reduce, total, type Level } from "./levels.ts";
-import type { BenchBridge, BenchToDesktop, FromDevice, ToDevice } from "../contract.ts";
+import type { BenchBridge, BenchToDesktop, BoardId, FromDevice, ToDevice } from "../contract.ts";
 
 const realm = globalThis as unknown as Record<string, unknown>;
 const post = (message: FromDevice, transfer: Transferable[] = []) => (globalThis as unknown as Worker).postMessage(message, transfer);
@@ -12,7 +12,7 @@ const text = (e: unknown) => { const { stack, message } = (e ?? {}) as Error; re
 type Host = Awaited<ReturnType<typeof createWasmUi>>;
 let host: Host | undefined, glyphs: { flush(): void } | null = null, hash: bigint | undefined, frames = 0, listening = false, bytes = 0, sizes: Level[] = [];
 const lines: string[] = [], inbox: BenchToDesktop[] = [], spare: ArrayBuffer[] = [];
-let preview: ReturnType<BenchBridge["takePreview"]>;
+const previews = new Map<BoardId, NonNullable<ReturnType<BenchBridge["takePreview"]>>>();
 
 // The guest's console goes to the page (the hub drops the copy DevTools sends).
 for (const level of ["log", "warn", "error"] as const) {
@@ -26,7 +26,7 @@ async function boot(m: Extract<ToDevice, { t: "boot" }>) {
   realm.frame = undefined; realm.__simHz = m.hz;
   realm.__pocketDevtoolsTransport = { send: (line: string) => post({ t: "dev", line }), recv: () => lines.shift() ?? null, listening: () => listening };
   if (m.bench) {
-    const bench: BenchBridge = { send: (message) => post({ t: "bench", message }), receive: () => inbox.shift(), takePreview: () => { const p = preview; preview = undefined; return p; } };
+    const bench: BenchBridge = { send: (message) => post({ t: "bench", message }), receive: () => inbox.shift(), takePreview: (id) => { const p = previews.get(id); previews.delete(id); return p; } };
     realm.__bench = bench;
   }
   if (m.replay) lines.push(JSON.stringify({ t: "replay", tape: m.replay.tape }));
@@ -57,7 +57,7 @@ globalThis.addEventListener("message", async (e) => {
     else if (m.t === "dev") lines.push(m.line);
     else if (m.t === "listen") listening = m.on;
     else if (m.t === "bench") inbox.push(m.message);
-    else if (m.t === "preview") { const w = pot(m.width), h = pot(m.height), rgba = new Uint8Array(w * h * 4), src = new Uint8Array(m.rgba); for (let y = 0; y < m.height; y++) rgba.set(src.subarray(y * m.width * 4, (y + 1) * m.width * 4), y * w * 4); preview = { id: m.id, width: m.width, height: m.height, textureWidth: w, textureHeight: h, rgba }; }
+    else if (m.t === "redraw") hash = undefined;
+    else if (m.t === "preview") previews.set(m.id, { width: m.width, height: m.height, rgba: new Uint8Array(m.rgba) });
   } catch (error) { host = undefined; post({ t: "failed", phase, message: text(error) }); }
 });
-const pot = (n: number) => { let p = 8; while (p < n) p *= 2; return p; };

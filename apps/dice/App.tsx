@@ -6,7 +6,8 @@ import { virtualFrame } from "@pocketjs/framework/clock";
 import { Die, type Skin } from "./Die";
 import { createRandom, frameAt, pose, THROW_FRAMES } from "./throw";
 
-const IVORY: Skin = { body: [255, 243, 222], pip: "#2a0a14" };
+const PIPS = "#2a0a14";
+const IVORY: Skin = { body: [255, 243, 222], pip: PIPS };
 const INK: Skin = { body: [58, 16, 30], pip: "#fff3de" };
 /** Frames, of 30 a second. */
 const SECOND_DIE_LATER = 3, DONE = THROW_FRAMES + SECOND_DIE_LATER;

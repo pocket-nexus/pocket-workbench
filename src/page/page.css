@@ -33,4 +33,19 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffc42e; outline-offs
 #load-bar { width: 220px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .12); overflow: hidden; }
 #load-part { width: 0; height: 100%; background: #ffc42e; transition: width .25s; }
 #load-text { color: #b9b0a4; font-size: 13px; max-width: 420px; text-align: center; min-height: 20px; }
+#looks { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 12px; background: rgba(28, 23, 19, .84); border: 1px solid rgba(255, 255, 255, .1); z-index: 1; }
+#looks[hidden], #grip[hidden] { display: none; }
+#looks button { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 11px 0 5px; border-radius: 8px; white-space: nowrap; color: #d6cec2; font-size: 13px; }
+#looks button:hover { background: rgba(255, 255, 255, .14); }
+#looks button[aria-pressed="true"] { background: #f4efe8; color: #17130f; }
+#looks svg { width: 30px; height: 20px; border-radius: 3px; flex: none; }
+#looks i { width: 1px; height: 18px; margin: 0 4px; background: rgba(255, 255, 255, .16); }
+#looks #full { padding-left: 9px; } #looks #full-icon { width: 14px; height: 14px; border-radius: 0; }
+#looks.full { top: 8px; background: rgba(28, 23, 19, .94); box-shadow: 0 6px 24px rgba(0, 0, 0, .4); transition: transform .22s ease-out, visibility .22s; }
+#looks.full:not(.open, .pinned) { transform: translate(-50%, calc(-100% - 12px)); visibility: hidden; }
+#looks.pinned { box-shadow: none; background: rgba(255, 255, 255, .08); }
+#grip { position: fixed; left: 50%; top: 0; width: 132px; height: 9px; transform: translateX(-50%); padding: 0; }
+#grip::after { content: ""; position: absolute; left: 44px; top: 2px; width: 44px; height: 3px; border-radius: 2px; background: #fff; opacity: .75; box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); }
+body.full #top, body.full #places, body.full #card, body.full #hint { display: none; }
+@media (max-width: 860px) { #looks span { display: none; } #looks button { padding: 0 6px; } #looks button svg { margin: 0; } #looks #full { padding: 0 10px; } #looks:not(.full) { top: 58px; } #looks.full #full span { display: inline; } }
 @media (max-width: 720px) { #card { top: auto; bottom: 66px; right: 12px; left: 12px; width: auto; transform: none; } #top { left: 14px; right: 14px; top: 12px; } }

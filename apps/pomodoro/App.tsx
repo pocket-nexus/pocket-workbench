@@ -6,9 +6,10 @@ import { onFrame } from "@pocketjs/framework/solid/lifecycle";
 import { Cheer, Face } from "./Face";
 import { lengthOrSkip, newTimer, paused, startOrPause, tick, total, type Phase } from "./timer";
 
+const FOCUS = "#ff7a1f";
 const HEIGHT = 240;
 const THEMES: Record<Phase, { color: string; paused: string; dark: string }> = {
-  focus: { color: "#ff7a1f", paused: "#a8562a", dark: "#1c0f08" },
+  focus: { color: FOCUS, paused: "#a8562a", dark: "#1c0f08" },
   break: { color: "#3fdc9a", paused: "#33936c", dark: "#06180f" },
   rest: { color: "#62b0ff", paused: "#3f73a6", dark: "#07121f" },
 };

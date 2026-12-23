@@ -28,7 +28,7 @@ export function Window(p: { win: Win }) {
   const win = p.win, rect = win.rect, isActive = createMemo(() => active() === win), size = createMemo(() => contentSize(win), undefined, { equals: (a, b) => a.w === b.w && a.h === b.h });
   const grip = () => (win.app.fixed || win.zoomedFrom() ? 0 : look().shell === "dock" ? OUTSIDE + 1 : OUTSIDE + 4);
   const edges = (press: { x: number; y: number }): Edges => (grip() ? edgesAt(press.x + OUTSIDE, press.y + OUTSIDE, { w: rect().w + 2 * OUTSIDE, h: rect().h + 2 * OUTSIDE }, grip()) : "");
-  const resize = (side: Edges, from: Press) => { const start = rect(); return { move: (q: Press) => win.setRect(resized(start, side, q.sx - from.sx, q.sy - from.sy, minimum(win), workArea())) }; };
+  const resize = (side: Edges, from: Press) => { const start = rect(); return { move: (q: Press) => { win.moved = true; win.setRect(resized(start, side, q.sx - from.sx, q.sy - from.sy, minimum(win), workArea())); } }; };
   const drag = (from: Press) => { const start = rect(); return { move: (q: Press) => { if (win.zoomedFrom()) { if (look().shell === "taskbar") return; unzoom(win); } moveTo(win, start.x + q.sx - from.sx, start.y + q.sy - from.sy); } }; };
   const caption: Area = {
     cursor: (x, y) => CURSORS[edges({ x, y })],

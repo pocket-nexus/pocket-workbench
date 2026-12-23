@@ -28,7 +28,7 @@ describe("same pictures as the official build", () => {
 });
 describe("errors", () => {
   const broken = (change: (s: string) => string) => { const p = loadProject("dice"); return compile({ ...p, files: { ...p.files, "App.tsx": change(p.files["App.tsx"]!) } }, board("atoms3")); };
-  test("a syntax error names its line", async () => { const r = await broken((s) => s.replace("const [two, setTwo] = createSignal(false);", "const [two, setTwo] = ;")); expect(r.program).toBeUndefined(); expect(r.diagnostics[0]).toMatchObject({ file: "App.tsx", severity: "error", line: 15 }); });
+  test("a syntax error names its line", async () => { const r = await broken((s) => s.replace("const [two, setTwo] = createSignal(false);", "const [two, setTwo] = ;")); expect(r.program).toBeUndefined(); expect(r.diagnostics[0]).toMatchObject({ file: "App.tsx", severity: "error", line: 16 }); });
   test("an unknown module is named", async () => { const r = await broken((s) => `import x from "left-pad";\n${s}`); expect(r.program).toBeUndefined(); expect(r.diagnostics[0]!.message).toContain("left-pad"); });
   test("an unknown class is a warning", async () => { const r = await broken((s) => s.replace("text-center text-xs", "text-center text-xxs")); expect(r.program).toBeDefined(); expect(r.diagnostics[0]).toMatchObject({ severity: "warning" }); });
 });

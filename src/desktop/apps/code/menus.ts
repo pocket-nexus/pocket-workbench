@@ -19,5 +19,5 @@ export const codeMenus = (t: CodeTools): MenuTitle[] => [
   { label: "Board", items: () => [
     ...boards().map((b): MenuEntry => ({ label: b.name, icon: `board-${b.id}` as IconName, bold: b.id === board(), run: () => openBoard(b.id) })), "-",
     { label: isOn(status(board())) ? "Turn Off" : "Turn On", icon: "power", run: () => power(board(), !isOn(status(board()))) }, { label: "Reboot", icon: "reboot", disabled: !isOn(status(board())), run: () => reboot(board()) }, { label: "Show Me the Board", icon: "camera", run: () => lookAt(board()) }] },
-  { label: "View", items: () => [{ label: "DevTools", icon: "devtools", run: () => open("devtools") }, { label: "Console", icon: "console", run: () => open("console") }, { label: "Screen", icon: "screen", run: () => open("screen") }] },
+  { label: "View", items: () => [{ label: "DevTools", icon: "devtools", run: () => open("devtools") }, { label: "Console", icon: "console", run: () => open("console") }, { label: "Simulator", icon: "screen", run: () => open("screen") }] },
 ];

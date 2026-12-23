@@ -25,7 +25,7 @@ import { build, building, edit, errors, file, goal, isDraft, problems, ran, reve
 import { Problems } from "./Problems.tsx";
 
 const HINT_H = 22, GAP = 4;
-const [side, setSide] = createSignal(136), [below, setBelow] = createSignal(84);
+const [side, setSide] = createSignal(116), [below, setBelow] = createSignal(84);
 const clamp = (v: number, low: number, high: number) => Math.max(low, Math.min(high, v));
 
 export function Code(p: { win: Win }) {
@@ -61,7 +61,7 @@ export function Code(p: { win: Win }) {
   return (
     <>
       <ToolBar>
-        <BoardPicker value={board()} choose={openBoard} />
+        <BoardPicker value={board()} choose={(id) => openBoard(id, false)} />
         <Tool icon="run" label="Run" press={saveAndRun} disabled={!source()} tip={`Save, build and start it on the board (${keyText("Mod+S")})`} />
         <Tool icon={isOn(state()) ? "stop" : "power"} label={isOn(state()) ? "Stop" : "Start"} press={() => power(board(), !isOn(state()))} tip="Turn the board off or on" />
         <Tool icon="reboot" press={() => reboot(board())} disabled={!isOn(state())} tip="Reboot the board" />
@@ -76,7 +76,7 @@ export function Code(p: { win: Win }) {
       <Tabs tabs={tabs().map((t) => ({ id: t, label: `${t}${isDraft(t) ? " *" : ""}` }))} value={file()} choose={show} close={tabs().length > 1 ? shut : undefined} width={w()} style={{ posType: 1, insetL: x(), insetT: top() }} />
       <Show when={hint()}>
         <View class="absolute flex-row items-center bg-[#ffffe1]" style={{ insetL: x(), insetT: pageY(), width: w(), height: HINT_H, paddingL: 8, gap: 6, borderColor: look().tabs.line === "#ffffff" ? "#808080" : look().tabs.line, borderWidth: 1 }}>
-          <Label color="#000000" width={w() - 16}>{`${setting()!.isColor ? "Pick another color for" : "Change"} ${setting()!.name}, then press Run (${keyText("Mod+S")}) and watch the ${name()}.`}</Label>
+          <Label color="#000000" width={w() - 16}>{`${setting()!.isColor ? "Pick another color for" : "Change"} ${setting()!.name}, then press Run (${keyText("Mod+S")})`}</Label>
         </View>
       </Show>
       <Show when={finding() && editor()}>{(e) => <View class="absolute" style={{ insetL: x(), insetT: pageY() + hintH(), width: w(), height: FIND_H }}><FindBar win={p.win} y={0} width={w()} editor={e()} close={() => { e().find(""); find(false); e().focus?.(true); }} /></View>}</Show>

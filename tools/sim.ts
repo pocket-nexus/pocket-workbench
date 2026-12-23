@@ -15,11 +15,12 @@
 //   on:BOARD        the following steps act on this board (on:laptop returns)
 //   status          prints every board's state          log        prints what guests logged
 //   bench:JSON      a message as if the desktop had sent it (DesktopToBench)
+//   show:BOARD[,devtools]   what the buttons of a board's card on the page do      theme:ID   the page's switch for the look
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import sharp from "sharp";
 import { BOARDS, board as boardOf } from "../src/boards.ts";
-import { LAPTOP, type BoardId, type DesktopToBench } from "../src/contract.ts";
+import { LAPTOP, type BoardId, type DesktopToBench, type ThemeId } from "../src/contract.ts";
 import { Hub } from "../src/runtime/hub.ts";
 import { compile, loadProject, projectIds, spawnDevice, wasm } from "./assets.ts";
 
@@ -58,6 +59,8 @@ for (const step of (flag("--do") ?? "frames:60; shot:/tmp/sim.png").split(/;\s*/
     case "type": for (const c of rest) { hub.laptop!.type({ kind: "commit", text: c }); await frames(1); } break;
     case "key": hub.laptop!.type({ kind: "key", key: rest, pressed: true, repeat: false }); await frames(1); hub.laptop!.type({ kind: "key", key: rest, pressed: false, repeat: false }); await frames(1); break;
     case "on": on = rest.trim() as BoardId; break;
+    case "show": { const [id, app] = rest.split(","); hub.show(id!.trim() as BoardId, app ? "devtools" : "code"); await frames(20); break; }
+    case "theme": hub.theme(rest.trim() as ThemeId); await frames(10); break;
     case "bench": await fromDesktop(JSON.parse(rest) as DesktopToBench); await frames(2); break;
     case "status": for (const s of hub.slots.values()) console.log(JSON.stringify(s.status)); console.log("laptop", hub.laptop?.state, "ms", hub.laptop?.ms.toFixed(2), "memory", hub.laptop?.memory); break;
     case "log": console.log(logs.splice(0).join("\n")); break;

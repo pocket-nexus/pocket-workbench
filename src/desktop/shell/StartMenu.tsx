@@ -40,7 +40,7 @@ export const startOpen = () => panel() || opener() === "start";
 
 const W = 380, ROW = 40, RIGHT_ROW = 30, LEFT = 192;
 interface Entry { title: string; about?: string; icon: IconName; run: () => void; bold?: boolean }
-const START: { id: AppId; about: string }[] = [{ id: "code", about: "Edit an app and run it" }, { id: "devtools", about: "Look inside a running app" }, { id: "screen", about: "A board's live picture" }, { id: "console", about: "What the boards print" }];
+const START: { id: AppId; about: string }[] = [{ id: "code", about: "Edit an app and run it" }, { id: "devtools", about: "Look inside a running app" }, { id: "screen", about: "A board in a window" }, { id: "console", about: "What the boards print" }];
 
 export function StartMenu() {
   const close = () => setPanel(false), go = (run: () => void) => { close(); run(); };

@@ -52,6 +52,7 @@ mount(() => <App />);` });
     ...app, heard: () => app.logs.splice(0),
     async type(text: string) { for (const character of text) { device.type({ kind: "commit", text: character }); await frames(); } },
     async click(x: number, y: number, times = 1) { await frames(25); for (let i = 0; i < times; i++) { await mouse(x, y, 1); await mouse(x, y, 0); } },
+    async hover(x: number, y: number) { await mouse(x, y, 0); },
     async drag(x: number, y: number, toX: number, toY: number) { await frames(25); await mouse(x, y, 1); await mouse((x + toX) / 2, (y + toY) / 2, 1); await mouse(toX, toY, 1); await mouse(toX, toY, 0); },
   };
 }

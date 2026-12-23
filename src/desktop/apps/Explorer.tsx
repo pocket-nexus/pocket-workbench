@@ -52,7 +52,7 @@ export function Explorer(p: { win: Win }) {
   const tasks = () => (
     <>
       <Link label="Open in Code" icon="editor" press={() => openProject(target())} />
-      <Show when={home()}>{(id) => <Link label={`Run on ${boardOf(id())!.name}`} icon="run" press={() => run(id(), target())} />}</Show>
+      <Show when={home()}>{(id) => <Link label={`Run on ${boardOf(id())!.name}`} icon="run" press={() => run(id(), target(), false)} />}</Show>
       <Show when={folder()}><Link label="All projects" icon="folder" press={up} /></Show>
     </>
   );

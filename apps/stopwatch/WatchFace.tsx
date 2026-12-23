@@ -32,7 +32,7 @@ export function createHabits() {
   };
 }
 
-export function WatchFace(props: { habits: ReturnType<typeof createHabits>; timer: Timer; active: boolean }) {
+export function WatchFace(props: { habits: ReturnType<typeof createHabits>; timer: Timer; accent: string; active: boolean }) {
   const { counts, picked, add } = props.habits;
   const [today, setToday] = createSignal(now(), { equals: (a, b) => a.time === b.time });
   let frame = 0;
@@ -74,7 +74,7 @@ export function WatchFace(props: { habits: ReturnType<typeof createHabits>; time
       <Image src="rings.png" class="absolute left-[-23] top-[-23] w-[512] h-[512]" />
       <View class="absolute left-[133] top-[106] w-[200] flex-col items-center">
         <Show when={props.timer.elapsed()}>
-          <Text class="text-xl font-bold text-[#ff9f43]">{clock(props.timer.elapsed())}</Text>
+          <Text class="text-xl font-bold" style={{ textColor: props.accent }}>{clock(props.timer.elapsed())}</Text>
         </Show>
       </View>
       <View class="absolute left-0 top-[144] w-[466] flex-col items-center">
