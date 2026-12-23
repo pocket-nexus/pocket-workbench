@@ -10,13 +10,14 @@ import { loadBench, type Bench, type Key, type Screen, type ScreenId } from "../
 import { Rig, type View } from "../scene/camera.ts";
 import { light } from "../scene/materials.ts";
 import { DEVICE_IDS, FOCUS, PLACES } from "../scene/places.ts";
+import { again } from "../again.ts";
 import { Full } from "./full.ts";
 import { keyboard } from "./keyboard.ts";
 import { looks } from "./looks.ts";
 import { UsbBoard, type Flashing } from "./usb.ts";
 
-const $ = (id: string) => document.getElementById(id)!, BASE = new URL("assets/", document.baseURI || location.href).href, query = new URLSearchParams(location.search);
-const canvas = $("bench") as HTMLCanvasElement, fetchBytes = async (path: string) => { const r = await fetch(BASE + path); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.arrayBuffer(); };
+const $ = (id: string) => document.getElementById(id)!, /** where this build's files are: a folder of its own, so a page never mixes two versions */ BASE = new URL(document.documentElement.getAttribute("data-files") ?? "assets/", document.baseURI || location.href).href, query = new URLSearchParams(location.search);
+const canvas = $("bench") as HTMLCanvasElement, fetchBytes = (path: string) => again(async () => { const r = await fetch(BASE + path); if (!r.ok) throw new Error(`${path} does not load (${r.status}). Reload the page.`); return r.arrayBuffer(); });
 const say = (text: string) => { $("load-text").textContent = text; };
 
 // ---- workers: one script text each ----
@@ -44,7 +45,7 @@ async function start() {
   const bar = $("load-part"); let parts = 0, loaded = 0; const progress = () => { bar.style.width = `${Math.round(((parts + loaded) / 2) * 100)}%`; }; say("Setting up the bench");
   let files = 0; const file = <T>(p: Promise<T>) => p.then((x) => { loaded = ++files / 6; progress(); return x; });
   const deviceScript = file(script("device.js")), compiler = new Compiler(() => script("compiler.js"));
-  const [bench, wasm, projects, framework, desktop, spawn] = await Promise.all([loadBench(`${BASE}`, BOARDS, renderer, (x) => { parts = x; progress(); }), file(fetchBytes("pocketjs.wasm")), file(fetchBytes("projects.json").then((b) => JSON.parse(new TextDecoder().decode(b)) as Project[])), file(fetchBytes("framework.js").then((b) => new TextDecoder().decode(b))), file(program("desktop@laptop")), deviceScript]);
+  const [bench, wasm, projects, framework, desktop, spawn] = await Promise.all([loadBench(`${BASE}`, BOARDS, renderer, (x) => { parts = x; progress(); }), file(fetchBytes("pocketjs.wasm")), file(fetchBytes("projects.json").then((b) => JSON.parse(new TextDecoder().decode(b)) as Project[])), file(fetchBytes("framework.js").then((b) => new TextDecoder().decode(b))), file(program("desktop.laptop")), deviceScript]);
   // `guest.json` is the app's own code; the framework in front of it is the same for all.
   async function program(name: string): Promise<(framework: string) => Program> { const [g, p] = await Promise.all([fetchBytes(`built/${name}.json`), fetchBytes(`built/${name}.pak.gz`)]), guest = JSON.parse(new TextDecoder().decode(g)) as Guest, pak = gunzipSync(new Uint8Array(p)); return (f) => ({ js: assemble(guest, f), pak }); }
 
@@ -54,7 +55,7 @@ async function start() {
   const hub: Hub = new Hub({
     usb,
     boards: BOARDS, projects, wasm, desktop: desktop(framework), store, language: navigator.language, spawn, budget: INLINE ? 7 : undefined,
-    prebuilt: async (project, id) => { if (boardOf(id).project !== project) return undefined; try { return (await program(`${project}@${id}`))(framework); } catch { return undefined; } },
+    prebuilt: async (project, id) => { if (boardOf(id).project !== project) return undefined; try { return (await program(`${project}.${id}`))(framework); } catch { return undefined; } },
     compile: (project, board) => compiler.compile(project, board),
     picture(id, _, all) { bench.screens.get(id)?.show(all ?? null); if (!full.on || id === "laptop") dirty = true; },
     look: (at) => { if (at !== "laptop") full.leave(); rig.look(at); }, theme: (id) => look.theme(id), full: () => (full.on ? full.leave() : full.enter()), restarted: () => { if (fresh) hub.show(fresh, "code"); fresh = null; }, copy: (text) => void navigator.clipboard?.writeText(text).catch(() => {}), link: (url) => void window.open(url, "_blank", "noopener"), changed: (s) => { if (s.id === rig.view) card(s); },
